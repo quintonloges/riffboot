@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-09-05",
+  "aosp": {
+    "manifest_url": "https://android.googlesource.com/platform/manifest",
+    "release": "android-17.0.0_r1",
+    "manifest_revision": "5bc9a7ce1cd78dd53613bbfd0ebf506e1e4adb0f"
+  },
+  "repo_tool": {
+    "version": "v2.66.1",
+    "url": "https://gerrit.googlesource.com/git-repo/+/refs/tags/v2.66.1/repo?format=TEXT",
+    "sha256": "1211b57b57e4122a9c546295a59b37d24068f1164d0e87bef096d5323c413e4f"
+  },
+  "raspberry_vanilla": {
+    "branch": "android-17.0",
+    "source_manifest_revision": "a155dda7f0db82d9b8076c1f39f41db4167fcb73",
+    "projects": [
+      {"path": "device/brcm/rpi5", "name": "raspberry-vanilla/android_device_brcm_rpi5", "revision": "25a7ccffe9d769039906859f5641967e1aaa7564"},
+      {"path": "device/brcm/rpi5-kernel", "name": "raspberry-vanilla/android_device_brcm_rpi5-kernel", "revision": "b4e473382893b179d5477f5d3eac22dc5c8470a1"},
+      {"path": "vendor/brcm", "name": "raspberry-vanilla/proprietary_vendor_brcm", "revision": "ed45817e2b7983b9a5ca7b60904561cc4ccc6475"},
+      {"path": "external/alsa-lib", "name": "raspberry-vanilla/android_external_alsa-lib", "revision": "f96b1e2a85095768ebe6d2b17a521f4dcf9bfc24"},
+      {"path": "external/alsa-utils", "name": "raspberry-vanilla/android_external_alsa-utils", "revision": "6a4bf9f6b944bc618e30f7da9ef8978dbd75d0bd"},
+      {"path": "build/make", "name": "raspberry-vanilla/android_build", "revision": "e211fd8e22e0dcab3c5007d19ad31ff8d062d683"},
+      {"path": "build/soong", "name": "raspberry-vanilla/android_build_soong", "revision": "b7b2bf5acb4c908b6f6a744a18c45848ff24238f"},
+      {"path": "external/libcamera", "name": "raspberry-vanilla/android_external_libcamera", "revision": "9cfde41e57f3692f2e60f65cfc0bd403fd56391d"},
+      {"path": "external/libpisp", "name": "raspberry-vanilla/android_external_libpisp", "revision": "a3e55cddde9b7fd0409143bd4dc7ce7aaf737c4b"},
+      {"path": "external/libyuv_chromium", "name": "raspberry-vanilla/android_external_libyuv_chromium", "revision": "0e419c1b22c4f8827205ffcd8e53e3bd8edd8d34"},
+      {"path": "external/ffmpeg", "name": "raspberry-vanilla/android_external_ffmpeg", "revision": "1fd39cdc7f1a8c5328cfac0cfe9f6ac2a3c88dd9"},
+      {"path": "external/ffmpeg_codec2", "name": "raspberry-vanilla/android_external_ffmpeg_codec2", "revision": "1cb7fcee97f3cedd46857f3cd8354777bed307b2"},
+      {"path": "external/libudev-zero", "name": "raspberry-vanilla/android_external_libudev-zero", "revision": "6f093b428ecae5138654b61d7f29871cef8739dc"},
+      {"path": "external/drm_hwcomposer", "name": "raspberry-vanilla/android_external_drm_hwcomposer", "revision": "1552b484f8914e490cace819b7532b49a2ad8114"},
+      {"path": "external/mesa3d-rpi", "name": "raspberry-vanilla/android_external_mesa3d-rpi", "revision": "75be2cadc576c3d4b0a6cf411457cb923f216258"},
+      {"path": "external/minigbm", "name": "raspberry-vanilla/android_external_minigbm", "revision": "b1f72f8e41ceb349fd91428491ccc7af67459eff"},
+      {"path": "external/rust/ninja-to-soong", "name": "raspberry-vanilla/android_external_rust_ninja-to-soong", "revision": "d21adf26d86797dd684ed92491b63f180671746b"},
+      {"path": "external/v4l2_codec2", "name": "raspberry-vanilla/android_external_v4l2_codec2", "revision": "eb594b7f46997c7d5f3fe8bf36011b507b0746dc"}
+    ]
+  }
+}

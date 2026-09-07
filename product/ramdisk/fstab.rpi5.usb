@@ -1,0 +1,11 @@
+# Android fstab file for an image booted from USB mass storage.
+# Keep this in lockstep with device/brcm/rpi5/ramdisk/fstab.rpi5; only the four
+# boot-media block device paths differ, following Raspberry Vanilla's USB guide.
+
+#<src>                                     <mnt_point>  <type>  <mnt_flags and options>            <fs_mgr_flags>
+/dev/block/sda5                            /system      ext4    ro,barrier=1                       wait,first_stage_mount
+/dev/block/sda6                            /vendor      ext4    ro,barrier=1                       wait,first_stage_mount
+/dev/block/sda7                            /metadata    ext4    nodev,noatime,nosuid               wait,check,formattable,first_stage_mount
+/dev/block/sda3                            /data        ext4    nodev,noatime,nosuid,errors=panic  wait,check,formattable,quota
+/devices/platform/axi/*.pcie/*.usb/*/usb*  auto         auto    defaults                           voldmanaged=usb:auto
+/devices/platform/axi/*.usb/usb*           auto         auto    defaults                           voldmanaged=usb:auto

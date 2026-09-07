@@ -1,0 +1,13 @@
+android_app {
+    name: "RiffBootSongManager",
+    manifest: "AndroidManifest.xml",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    sdk_version: "current",
+    min_sdk_version: "28",
+    certificate: "platform",
+    privileged: true,
+    optimize: {
+        enabled: true,
+    },
+}

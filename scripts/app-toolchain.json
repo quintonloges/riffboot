@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-09-05",
+  "jdk": {
+    "version": "17.0.20.1+1",
+    "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jdk_x64_linux_hotspot_17.0.20.1_1.tar.gz",
+    "sha256": "3808d1d15e3ec6bd5b84057fb5d84c33d8a1536a258146bcea2e603fc726e08e",
+    "provenance": "SHA-256 from Eclipse Adoptium release API package metadata",
+    "directory": "jdk-17.0.20.1+1"
+  },
+  "build_tools": {
+    "version": "37.0.0",
+    "url": "https://dl.google.com/android/repository/build-tools_r37_linux.zip",
+    "sha256": "01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060",
+    "publisher_sha1": "70954e99f4c3d9d46ee70fa32624672fe7cd6ebe",
+    "provenance": "SHA-1 from Google repository2-1.xml, verified before recording local SHA-256",
+    "directory": "android-37.0"
+  },
+  "android_jar": {
+    "release": "android-17.0.0_r1",
+    "url": "https://android.googlesource.com/platform/prebuilts/sdk/+/refs/tags/android-17.0.0_r1/current/public/android.jar?format=TEXT",
+    "sha256": "4f3d35e16d20fda03abdc7f81b49ab50010742fb5effc51b821b4b9646697ead",
+    "provenance": "Locally observed SHA-256 of decoded Gitiles blob from the exact AOSP release tag"
+  },
+  "shellcheck": {
+    "version": "0.11.0",
+    "url": "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz",
+    "sha256": "8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198",
+    "provenance": "GitHub release asset digest from the ShellCheck project",
+    "directory": "shellcheck-v0.11.0"
+  }
+}

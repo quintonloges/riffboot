@@ -1,0 +1,27 @@
+# Generated Android workspace, host tools and build products
+.work/
+.tools/
+out/
+*.img
+*.img.xz
+*.apk
+*.apks
+*.aab
+*.class
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# Local machine configuration and signing material
+.env
+.env.*
+*.jks
+*.keystore
+*.pk8
+*.pem
+local.properties
+
+# Agent/application workspace configuration
+.agents/
+.codex/

@@ -1,0 +1,10 @@
+RiffBoot is an independent open-source project and is not affiliated with or
+endorsed by Clone Hero, Google, Raspberry Pi Ltd or Raspberry Vanilla.
+
+Project-owned code is licensed under the Apache License, Version 2.0.
+AOSP, Raspberry Vanilla, firmware and other upstream dependencies retain their
+own licenses and notices. Release builders must retain the applicable notices
+and meet source-distribution obligations for the exact shipped components.
+
+Clone Hero is third-party proprietary software, subject to its own EULA. Its
+application binaries and songs are not included in this repository or its images.

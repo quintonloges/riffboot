@@ -1,0 +1,18 @@
+android_app {
+    name: "RiffBootLauncher",
+    manifest: "AndroidManifest.xml",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    sdk_version: "current",
+    min_sdk_version: "28",
+    certificate: "platform",
+    privapp_allowlist: "privapp-permissions-org.riffboot.launcher.xml",
+    privileged: true,
+    overrides: [
+        "Launcher3",
+        "Launcher3QuickStep",
+    ],
+    optimize: {
+        enabled: true,
+    },
+}

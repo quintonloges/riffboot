@@ -1,0 +1,273 @@
+# Compatibility and release gate
+
+## Current status: CMA SD BOOT/DISPLAY PASSED; GAME GATE OPEN
+
+The user reports that the CMA diagnostic SD image displayed the Android boot
+animation and then reached the Android OS on the Pi 5 16 GB. Its complete new
+export passes all 26 payload checksums. The intended 320 MiB pool is below 1 GiB;
+firmware attachment, V3D/VC4 bindings, DRM nodes and HDMI recover with the same
+EEPROM. See the [successful controlled test](diagnostics/2026-09-06-cma-boot-success.md).
+This is one successful boot of that image, not a game, performance or USB result.
+The delayed capture precedes formal boot completion; the later OS observation
+comes from the user. Preserve the working SD for the official-game gate below.
+
+### Original failure and diagnosis
+
+The user reports that the compatibility SD image produces irregular SD activity
+but no HDMI output on a physical Pi 5. The same Pi, power supply, HDMI cable,
+input and port boot an existing LibreELEC SD card. The verified failed-card
+capture now proves that Linux and Android native services ran: 25 reviewed
+SurfaceFlinger crash reports show Mesa failing to open a DRM device, followed by
+an EGL initialization failure and compositor abort. See the
+[captured evidence and source trace](diagnostics/2026-09-06-surfaceflinger-drm.md).
+The subsequent diagnostic export localizes the failure earlier: firmware
+property requests return status zero, the firmware clock provider fails with
+`-22`, V3D and HVS cannot obtain their clocks, and `/dev/dri` never appears in
+either sample. The live device tree also has malformed CMA data; Linux uses a
+5 MiB fallback pool near 4 GiB instead of the intended 320 MiB below 1 GiB.
+The [kernel/FDT report](diagnostics/2026-09-06-firmware-clocks.md) separates this
+observed sequence from the still-unproven reason for the invalid firmware replies.
+The unchanged baseline still has this recorded failure; the CMA variant's
+successful comparison is recorded above.
+
+The subsequent user-reported bootloader HDMI diagnostic identifies a **Pi 5
+16 GB**, bootloader **`26826259`, `2024/09/23`**, with DISP0
+**`HPD=1 EDID=ok #2`** and DISP1 `HPD=0 EDID=none #0`. The visible diagnostics
+establish firmware HDMI output and display detection with boot media removed.
+They do not establish that the Android card loaded, Linux started or Android
+graphics worked. The unconnected second display is expected with one HDMI cable.
+
+The card's two Pi 5 DTBs use a format addressed by a February 2025 EEPROM fix,
+making firmware/DTB compatibility a specific candidate. See the
+[source audit and its limits](diagnostics/2026-09-06-sd-boot-display.md#firmwaredevice-tree-compatibility-lead).
+The returned live tree confirms malformed firmware fixups, and the same EEPROM
+release notes also describe a mailbox status-zero correction. No controlled
+firmware comparison or minimum EEPROM version has been validated for this image.
+The successful single-argument CMA test preserved the installed EEPROM, showing
+that a firmware update was unnecessary for this boot.
+
+Read-only inspection of the failed card's boot partition found all 386 expected
+files identical to the generated image, including the pinned kernel, device
+trees and overlays. See the [boot investigation](diagnostics/2026-09-06-sd-boot-display.md)
+for evidence and limits. The user has no UART hardware; continue with the
+[non-UART procedure](diagnostics/NON-UART.md). The initial user-operated diagnostic boot successfully
+collected and exported kernel/DRM evidence without UART: all 26 payload hashes
+pass and both samples completed without reported truncation. No failed-card
+configuration, EEPROM setting or upstream pin was changed.
+
+No Pi 5 is attached to the development environment. Game installation/launch,
+controllers, audio, USB boot and 1080p/60 remain unverified. Source-level
+plausibility and application compilation do not prove game compatibility.
+There is no evidence supporting an Android downgrade at this stage.
+
+Host evidence now includes a complete pinned 1,071-project sync, passing
+revision/cleanliness checks, successful compatibility partition compilation and
+upstream raw-image assembly, clean filesystem checks, exact partition-content
+comparison and verified compression/checksums. System/vendor VINTF checks and
+full kernel-aware compatibility checks passed on files extracted from the image.
+Both RiffBoot apps passed Soong compilation, platform signature/alignment checks
+and lint with zero errors. Observed builder-memory failures and recovery are
+recorded in the
+[active plan](exec-plans/active/0001-first-appliance.md). They provide no evidence
+about Clone Hero or Pi compatibility.
+
+As checked 2026-09-05, [Raspberry Vanilla's maintained manifest](https://github.com/raspberry-vanilla/android_local_manifest)
+targets Android 17 / AOSP `android-17.0.0_r1`; its
+[Pi 5 device tree](https://github.com/raspberry-vanilla/android_device_brcm_rpi5)
+is on `android-17.0`. Concrete pins are recorded in `manifest/pins.json`:
+AOSP manifest `5bc9a7ce1cd78dd53613bbfd0ebf506e1e4adb0f`, Raspberry Vanilla
+manifest `a155dda7f0db82d9b8076c1f39f41db4167fcb73`, Pi 5 device
+`25a7ccffe9d769039906859f5641967e1aaa7564` and 17 other replacement-project commits.
+The first image to validate is the minimally composed upstream Pi 5 product.
+The official Clone Hero APK must be obtained by a human who accepts its EULA;
+this repository and image never include it.
+
+## Built compatibility artifact, 2026-09-06
+
+`out/riffboot-compatibility-rpi5-0.1.0-dev.img.xz` is the stock upstream
+`aosp_rpi5-cp2a-userdebug` **SD** image. Its compressed size is 606,271,060 bytes;
+it expands to 15,360,000,000 bytes. SHA-256:
+
+```text
+fc255fec009b542ec4d2e485cf9178261aa4e535f1c3db9c540c61049f1ffc99
+```
+
+The adjacent checksum, build-info and resolved source-manifest files record the
+clean pinned upstream and explicit dirty RiffBoot development override. This
+artifact contains stock Android HOME/Settings and no RiffBoot apps or Clone Hero
+APK. It is the candidate hardware/game baseline before the USB appliance image;
+its first user-reported Pi boot/display test failed as described above.
+The adjacent `.host-verification.txt` report records the filesystem, content,
+VINTF, compression and source-provenance evidence. These static checks do not
+establish game installation, graphics, audio or controller behavior.
+
+## Built diagnostic artifact, 2026-09-06
+
+`out/riffboot-diagnostics-rpi5-0.1.0-dev.img.xz` is the isolated
+`riffboot_rpi5_diagnostics-cp2a-userdebug` **SD-only** development image. Its
+compressed size is 606,270,760 bytes; it expands to 15,360,000,000 bytes. SHA-256:
+
+```text
+bee7535ed0e08c99d54150bb75d7bf3f5b85cd416da835c4db704c3d8076b477
+```
+
+The raw SHA-256 is
+`b8158f8411286dbaf9979c76cbddada383634ac47a8fecac4854873fe1ab4afc`.
+All 386 boot files, including kernel, DTBs, overlays, config, command line and
+ramdisk, are identical to the original compatibility image. The product adds
+only an offline collector and init service; it contains no RiffBoot apps or
+Clone Hero APK. The 85 image-derived VINTF/APEX inputs match the baseline except
+for the virtualization APEX: its differences trace to the product name and
+transitive filesystem/AVB metadata, with unchanged VINTF declarations and
+logical executables.
+
+The complete four-job build, upstream assembly, read-only filesystem checks,
+partition-content and collector-composition checks, system/vendor/full VINTF
+checks, checksum verification and full decompression/raw-hash comparison passed.
+Checksum, build-info, resolved source-manifest and host-verification sidecars
+are adjacent to the image. Source inputs remain an explicitly recorded dirty
+development snapshot with clean pinned upstream projects.
+
+The user has now booted this image on the Pi 5 and returned a complete, verified
+diagnostic export. Collector execution and FAT export passed on that boot;
+graphics remain failed as described above. Preserve this parent artifact and
+the returned logs. The [subsequent spare-SD test](diagnostics/NON-UART.md#current-test-cma-override)
+used the CMA variant below and restored graphics on the user's Pi.
+
+## Built CMA diagnostic variant, 2026-09-06
+
+`out/riffboot-diagnostics-cma320-rpi5-0.1.0-dev.img.xz` is the **SD-only**
+single-argument experiment derived from the verified diagnostic raw parent.
+Its compressed size is 606,271,424 bytes; it expands to 15,360,000,000 bytes.
+SHA-256:
+
+```text
+41581f84621bce9f3907b5e2f15dfc4a341f5cebadc175ecc85033d0f89a148e
+```
+
+The adjacent raw `.img` has SHA-256
+`56d1543298c087a52b73d1a4d94dd2e9c5bcb8ef1bf2ad650b36b9a8da8a5abd`.
+Only `cmdline.txt` changes among the 386 boot payload files, by appending
+`cma=320M@0-1G`. The other 385 files and every byte outside boot partition 1
+are unchanged, including all OS partitions and pristine userdata. EEPROM,
+kernel/DTB binaries, graphics configuration and source pins are unchanged.
+
+Generation with four compression threads completed successfully in 4m20s.
+Independent final layout, read-only FAT, checksum, XZ integrity, complete
+decompression/raw-hash and preserved-parent-hash checks all pass. System/vendor
+VINTF and ext4 results carry forward from the byte-identical parent partitions;
+they were not rebuilt or rerun. All 69 repository Python tests, launcher policy
+checks, 59 real-loopback song assertions, shell checks and manifest validation
+passed. CI now installs mtools for the small FAT fixture; GitHub has not run
+that workflow in this session.
+
+The `.experiment.json` records parent provenance, exact delta, script/tool
+identity, region comparisons and output hashes. The `.img.xz.sha256` and
+`.host-verification.txt` are adjacent. Reproduce using the
+[fixed-parent helper](BUILD.md#cma-diagnostic-experiment). **This variant booted
+into the Android OS on the user's Pi 5 16 GB.** The returned
+`out/riffboot-diagnostics-cma320/` export confirms firmware/DRM/compositor recovery;
+the [hardware report](diagnostics/2026-09-06-cma-boot-success.md) records its limits.
+Packaging sidecars remain historical host-only records; the separate
+`.hardware-observation.json` records the later user test.
+
+## Official game metadata
+
+The [official release](https://clonehero.net/releases/v1.1.0.6142/), rechecked on
+2026-09-06 against the publisher's current release page, is
+`v1.1.0.6142`. Its Android link points to the `clonehero-game/releases` GitHub
+release, and the publisher page lists SHA-1
+`9123ee69435df799220380e273edbd998a58db4e`. No publisher SHA-256 was found.
+The [EULA](https://clonehero.net/eula/) must be affirmatively accepted before
+download. No APK was downloaded or inspected in this session.
+
+Expected identity `com.srylain.CloneHero` is supported by the publisher's
+[Android installation guide](https://wiki.clonehero.net/books/guides-and-tutorials/page/installation-updating-and-migration-guide);
+the actual APK's package, arm64 ABI, SDK requirements and launch remain unverified.
+On a human-obtained local APK, run:
+
+```sh
+./scripts/check-apk.py /path/to/clone-hero.apk \
+  --aapt2 .tools/sdk/android-37.0/aapt2 --json
+sha256sum /path/to/clone-hero.apk
+```
+
+This records identity/ABI/SDK data; it does not prove install or playback. A
+locally calculated SHA-256 is an observation, not an official publisher digest.
+Do not invent an Android 17 install SDK floor; observe PackageInstaller's actual
+result, without using target-SDK bypass flags.
+
+## Minimal Pi-side gate
+
+The CMA diagnostic image has now booted successfully. Use that existing working
+SD card for this gate; **no reflash is needed**. The original untouched
+compatibility image remains the failed reference. No game installation or launch
+has yet been reported on the test device.
+
+1. Boot the working CMA diagnostic SD with the same HDMI, stock power/cooling
+   and keyboard/mouse. Preserve its completed export before installing anything.
+   If starting from another card, use the exact CMA artifact and checksum above
+   and flash only spare SD media. Future source-built diagnostics include the
+   workaround through the [board layer](design-docs/0003-pi5-cma.md), but have
+   not yet been flashed on this Pi.
+2. On another computer, affirmatively accept the official Clone Hero EULA and
+   obtain the Android APK directly from its official distribution page. Verify
+   the publisher checksum above, then copy the APK to a FAT32/exFAT USB drive.
+   The stock image's Browser2 can display web pages but has no download handler.
+3. On the Pi, open the USB drive in Files and select the APK. Complete Package
+   Installer's ordinary confirmation prompts. If prompted, approve the source
+   for this requested installation; do not use target-SDK bypass flags.
+   Record package, version,
+   APK SHA-256 (a local observation, not an official checksum) and install result.
+   Connect networking in Settings if needed.
+4. Launch and confirm that the game reaches its menu. Then select the personal
+   song directory, scan a legally owned test song, and test play at the 1080p/60
+   target with HDMI audio. Record installation and menu results even if song or
+   controller setup needs more work. Capture exact on-screen errors on failure.
+5. Connect a CRKD guitar in supported PC/USB receiver mode; map controls in the
+   game. Also try a generic USB controller, Bluetooth if available, and test
+   reconnect. Do not infer the need for kernel drivers without observing failure.
+
+For the default USB appliance image, use `./scripts/build.sh --jobs 4`, flash
+`out/riffboot-rpi5-0.1.0-dev.img.xz` to spare USB media, and use an existing EEPROM
+boot order that permits USB. Do not overwrite EEPROM settings. First boot with
+only the boot storage attached, then test insertion of a song drive. Fixed `sda`
+mount paths may fail if another disk enumerates first; this is a known limitation.
+
+Additionally verify first-run EULA/download/install,
+game exit/crash fallback, missing-package recovery, user-confirmed startup
+launch, access to Settings, USB/LAN song imports, rescan, persistence across a
+documented OS update, restart/shutdown and network ADB disabled.
+
+Exercise installer accept/decline, interrupted downloads, HOME process reclaim
+during manual play, process termination/reboot during installer confirmation,
+and EULA renderer failure. Each must return to a usable shell or explicit retry.
+Require one automatic attempt per boot, no repeat after game exit/crash, and a
+working Settings escape without ADB. The expected song folder is
+`Internal shared storage/RiffBoot/Songs`; verify the current game's actual folder
+selection labels and recursive scanning of import wrappers before finalizing
+user-facing instructions.
+
+## Security and release posture
+
+The maintained board configuration requests `androidboot.verifiedbootstate=orange`
+and `androidboot.selinux=permissive`, and has no recovery partition. User-build
+enforcement must be observed on the chosen AOSP init configuration; a `user`
+label alone is not evidence of a secure boot chain. Standard AOSP test keys are
+development keys. Before public release, record SELinux mode, AVB/boot integrity
+limitations, signing/key custody, upgrade/recovery behavior and required source
+and license notices. Do not claim production hardening from local app tests.
+
+There are no RiffBoot telemetry or background update services. RiffBoot appliance
+products explicitly disable TCP ADB defaults. The compatibility image retains
+upstream userdebug behavior, including USB ADB. On the appliance, confirm there
+is no TCP listener on port 5555 after boot; development ADB, if enabled for
+diagnosis, must be an explicit choice.
+
+## Evidence record required before release
+
+Record board/RAM, power/cooling, boot medium, display/mode, controller/mode,
+image name/checksum, resolved source manifest, game version/hash/provenance,
+steps/results and logs. A 1080p/60 claim requires sustained representative play
+and recorded frame pacing/audio behavior at stock settings. Any downgrade or
+tuning proposal needs a reproducible failure, comparison and rollback path.

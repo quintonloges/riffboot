@@ -1,0 +1,32 @@
+name: Repository checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Fetch verified app-check tools
+        run: python3 scripts/fetch-app-toolchain.py
+      - name: Install tools for the small diagnostic FAT fixture
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends mtools
+      - name: Repository, script and application unit checks
+        run: ./scripts/test.sh
+      - name: Compile Android 17 resources, code and development APKs
+        run: ./scripts/build-apps.sh
+  windows-diagnostics:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Test SD capture using synthetic inputs (no physical disks)
+        shell: powershell
+        run: ./tests/windows/capture-sd.Tests.ps1
+# Full Android image builds belong on a provisioned Linux builder with >=64 GB
+# RAM, >=400 GB free disk and working sudo/loop devices; not this hosted job.

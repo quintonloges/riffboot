@@ -1,0 +1,10 @@
+service riffboot_diagnostics /system/bin/sh /vendor/bin/riffboot-collect-diagnostics
+    class core
+    disabled
+    oneshot
+    user root
+    group root log readproc
+    seclabel u:r:su:s0
+
+on post-fs-data && property:ro.debuggable=1
+    start riffboot_diagnostics

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="github" fetch="https://github.com/" />
+
+  <!-- Raspberry Pi 5 only. Revisions are immutable snapshots of android-17.0. -->
+  <project path="device/brcm/rpi5" name="raspberry-vanilla/android_device_brcm_rpi5" remote="github" revision="25a7ccffe9d769039906859f5641967e1aaa7564">
+    <linkfile src="mkimg.sh" dest="rpi5-mkimg.sh" />
+    <linkfile src="wrimg.sh" dest="rpi5-wrimg.sh" />
+  </project>
+  <project path="device/brcm/rpi5-kernel" name="raspberry-vanilla/android_device_brcm_rpi5-kernel" remote="github" revision="b4e473382893b179d5477f5d3eac22dc5c8470a1" />
+  <project path="vendor/brcm" name="raspberry-vanilla/proprietary_vendor_brcm" remote="github" revision="ed45817e2b7983b9a5ca7b60904561cc4ccc6475" />
+
+  <project path="external/alsa-lib" name="raspberry-vanilla/android_external_alsa-lib" remote="github" revision="f96b1e2a85095768ebe6d2b17a521f4dcf9bfc24" />
+  <project path="external/alsa-utils" name="raspberry-vanilla/android_external_alsa-utils" remote="github" revision="6a4bf9f6b944bc618e30f7da9ef8978dbd75d0bd" />
+
+  <remove-project name="platform/build" />
+  <remove-project name="platform/build/soong" />
+  <project path="build/make" name="raspberry-vanilla/android_build" remote="github" revision="e211fd8e22e0dcab3c5007d19ad31ff8d062d683">
+    <linkfile src="CleanSpec.mk" dest="build/CleanSpec.mk" />
+    <linkfile src="buildspec.mk.default" dest="build/buildspec.mk.default" />
+    <linkfile src="core" dest="build/core" />
+    <linkfile src="envsetup.sh" dest="build/envsetup.sh" />
+    <linkfile src="target" dest="build/target" />
+    <linkfile src="tools" dest="build/tools" />
+  </project>
+  <project path="build/soong" name="raspberry-vanilla/android_build_soong" remote="github" revision="b7b2bf5acb4c908b6f6a744a18c45848ff24238f">
+    <linkfile src="root.bp" dest="Android.bp" />
+    <linkfile src="bootstrap.bash" dest="bootstrap.bash" />
+  </project>
+
+  <remove-project name="platform/external/libcamera" />
+  <project path="external/libcamera" name="raspberry-vanilla/android_external_libcamera" remote="github" revision="9cfde41e57f3692f2e60f65cfc0bd403fd56391d" />
+  <project path="external/libpisp" name="raspberry-vanilla/android_external_libpisp" remote="github" revision="a3e55cddde9b7fd0409143bd4dc7ce7aaf737c4b" />
+  <project path="external/libyuv_chromium" name="raspberry-vanilla/android_external_libyuv_chromium" remote="github" revision="0e419c1b22c4f8827205ffcd8e53e3bd8edd8d34" />
+
+  <project path="external/ffmpeg" name="raspberry-vanilla/android_external_ffmpeg" remote="github" revision="1fd39cdc7f1a8c5328cfac0cfe9f6ac2a3c88dd9" />
+  <project path="external/ffmpeg_codec2" name="raspberry-vanilla/android_external_ffmpeg_codec2" remote="github" revision="1cb7fcee97f3cedd46857f3cd8354777bed307b2" />
+  <remove-project name="platform/external/libudev-zero" />
+  <project path="external/libudev-zero" name="raspberry-vanilla/android_external_libudev-zero" remote="github" revision="6f093b428ecae5138654b61d7f29871cef8739dc" />
+
+  <remove-project name="platform/external/drm_hwcomposer" />
+  <remove-project name="platform/external/minigbm" />
+  <project path="external/drm_hwcomposer" name="raspberry-vanilla/android_external_drm_hwcomposer" remote="github" revision="1552b484f8914e490cace819b7532b49a2ad8114" />
+  <project path="external/mesa3d-rpi" name="raspberry-vanilla/android_external_mesa3d-rpi" remote="github" revision="75be2cadc576c3d4b0a6cf411457cb923f216258" />
+  <project path="external/minigbm" name="raspberry-vanilla/android_external_minigbm" remote="github" revision="b1f72f8e41ceb349fd91428491ccc7af67459eff" />
+
+  <remove-project name="platform/external/rust/ninja-to-soong" />
+  <project path="external/rust/ninja-to-soong" name="raspberry-vanilla/android_external_rust_ninja-to-soong" remote="github" revision="d21adf26d86797dd684ed92491b63f180671746b" />
+  <remove-project name="platform/external/v4l2_codec2" />
+  <project path="external/v4l2_codec2" name="raspberry-vanilla/android_external_v4l2_codec2" remote="github" revision="eb594b7f46997c7d5f3fe8bf36011b507b0746dc" />
+</manifest>
