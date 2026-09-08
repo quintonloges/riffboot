@@ -42,7 +42,11 @@ complete disk image is a fresh installation and is not a data-preserving update.
 2. The shell installs the game without shell access and safely recovers from exit,
    crash, failed install and removal. Reboot returns to the game after setup.
 3. A CRKD guitar in supported PC/USB receiver mode and generic USB controllers
-   work. This is a test example, not a controller-specific architecture.
+   work. Manual controller mapping inside Clone Hero is accepted for the current
+   milestone; automatic five-fret preset selection is deferred and does not block
+   it. This is a test example, not a controller-specific architecture. Optional
+   future compatibility settings are recorded in the
+   [backlog](BACKLOG.md#clone-hero-guitar-compatibility-mode).
 4. Personal songs imported from USB and LAN scan and play; userdata survives an
    OS update. Recovery and Settings work with a keyboard/controller.
 5. A sustained representative song plays at 1080p/60 with HDMI audio at stock

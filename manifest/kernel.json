@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "prebuilt_project": "device/brcm/rpi5-kernel",
+  "prebuilt_revision": "b4e473382893b179d5477f5d3eac22dc5c8470a1",
+  "image_sha256": "15e8ca7959467b23b02fcf7ebb36bde3f1e47882341f4c37463a2ff0bef6d73c",
+  "version": "6.18.26-gd03813ae6d7f-v8",
+  "source_repository": "https://github.com/raspberry-vanilla/android_kernel_brcm_rpi",
+  "source_revision": "d03813ae6d7f783c72dc0edb248a51abaefc7c77",
+  "source_files": {
+    "drivers/input/joystick/xpad.c": "0e16a7eacbaef3b5f4ebd734fb99df53e1709bb7c2904969c6d597f8aa0bd67a",
+    "arch/arm64/configs/android_rpi5_defconfig": "6889cdf85fd9680313024d0fd45abcbfb9c85cdbb607e68c6111ab1cbd7f7307",
+    "BUILD.bazel": "ed5c0c184d76302c80d0947537b6a9b96797590dbdae31dca251bcdd71e0b65e"
+  },
+  "crkd_upstream_commit": "806ec7b797adc1cc9b11535307638a55ddfb873c",
+  "crkd_patch_status": "already-present",
+  "build_target": "//common:rpi5",
+  "defconfig": "arch/arm64/configs/android_rpi5_defconfig"
+}

@@ -49,7 +49,7 @@ riffboot_source_input_digest() {
         cd "${RIFFBOOT_ROOT}"
         {
             find apps product overlays patches -type f -print0
-            printf 'Android.bp\0LICENSE\0NOTICE\0VERSION\0'
+            printf 'Android.bp\0LICENSE\0NOTICE\0VERSION\0manifest/kernel.json\0'
         } | sort -z | xargs -0 sha256sum | sha256sum | awk '{print $1}'
     )
 }

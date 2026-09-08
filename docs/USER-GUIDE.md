@@ -36,10 +36,20 @@ first USB disk. Guitar receivers and ordinary controllers are not storage disks.
    distribution source, checks the published checksum, and opens the system's
    installation confirmation. Allow RiffBoot to install the game when prompted.
 3. Choose **Play**. Connect a supported guitar/controller and map its buttons
-   in Clone Hero. For a CRKD guitar, use its supported PC/USB receiver mode.
+   in Clone Hero. Keep the CRKD Les Paul on **PC / dial 8**. Manual mapping is
+   accepted for the current milestone; automatic guitar presets are deferred.
    RiffBoot preserves generic controller support and does not require that brand.
 4. After a successful play session, return to RiffBoot and confirm that the game
    worked to enable automatic startup. The next boot will attempt the game once.
+
+If Clone Hero detects the guitar but the frets have incorrect bindings, open its
+controller mapper with keyboard Space and select the guitar. Replace the fret
+bindings in the Controller/Gamepad column by pressing the corresponding physical
+frets. In the verified CRKD Green test, replacing `L2` recorded `Button 1` and
+allowed Guest selection. Keep the current image; no reflash is needed for this
+workaround. Whammy and tilt need separate checks and are not implied by working
+frets. The proposed RiffBoot compatibility mode is future work, not a current
+setting.
 
 If the game exits or fails to start, RiffBoot stays available. Use **Startup
 behavior** to disable automatic launching. Use the system Home control to return

@@ -167,6 +167,7 @@ has yet been built from it.
 | bootstrap/build | `--jobs N` | Set sync/build parallelism |
 | bootstrap/build | `--allow-low-memory` | Permit below-32-GiB RAM+swap development override |
 | build | `--no-image` | Compile partitions without privileged image assembly |
+| build | `--repack-boot RAMDISK --ramdisk-sha256 HASH --boot-output-dir DIR` | Run only the upstream FAT boot recipe with a verified existing ramdisk, in fresh staging; DIR must be new |
 | build | `--variant userdebug` | Explicit development variant |
 | build/release | `--allow-dirty` | Record dirty development inputs; do not publish as a reproducible release |
 
@@ -321,6 +322,13 @@ test apps, not OS images or game binaries. The local key stays ignored in
 `.tools/` and grants no platform privilege on another image. Release apps use
 Soong and the platform's signing configuration.
 
+The local app build also produces
+`out/apps/RiffBootControllerCheck-dev.apk` and its checksum. This optional
+foreground diagnostic app installs through Files/Package Installer from USB on
+the existing working image. It has no HOME role or special permissions and is
+not packaged in normal appliance products. See the
+[controller check procedure](diagnostics/2026-09-07-crkd-input.md#physical-check).
+
 Use `JAVA_HOME`, `ANDROID_JAR` and `ANDROID_BUILD_TOOLS` for an existing compatible
 toolchain, or `build-apps.sh --unsigned` for compile/package checks only. API
 compilation does not verify Soong product composition, system privileges,
@@ -387,6 +395,81 @@ both fields, update the SDK lock when needed, reinitialize/sync and repeat the
 gate. Never resolve branch heads at build time. Any future patch must appear in
 `patches/series`; application failure is fatal and already-applied patches are
 detected.
+
+## Kernel and controller verification
+
+Android does **not** compile the Pi kernel in this workflow. It copies the
+`device/brcm/rpi5-kernel` prebuilt selected in `manifest/pins.json`. The current
+prebuilt commit is `b4e473382893b179d5477f5d3eac22dc5c8470a1`, containing Linux
+`6.18.26-gd03813ae6d7f-v8`. `manifest/kernel.json` records the matching full source
+commit `d03813ae6d7f783c72dc0edb248a51abaefc7c77`, Image hash and source-file
+hashes. Its embedded configuration exactly matches
+`arch/arm64/configs/android_rpi5_defconfig` at that commit.
+
+Raspberry Vanilla builds that source separately using Kleaf target
+`//common:rpi5` (`tools/bazel build --config=fast --config=stamp //common:rpi5`),
+whose `BUILD.bazel` selects that defconfig and builds Image, modules and DTBs.
+The kernel workspace is distinct from AOSP. See the
+[upstream workflow](https://github.com/raspberry-vanilla/android_kernel_manifest/tree/android-17.0).
+No kernel toolchain/source sync or Linux compilation was needed for the CRKD
+audit: xpad and the requested upstream change are already built into the image.
+
+`build.sh` checks the pinned Image/configuration/compiled USB matches and Pi
+keylayout before building, then extracts `Image` from the produced FAT boot
+partition and checks it again. `release.sh` repeats this check before packaging.
+After the returned PC / mode 8 report, these checks also cover the observed
+`1430:4748` X-plorer identity and its standard AOSP keylayout, in addition to
+the newer CRKD IDs and Generic.kl.
+RiffBoot products additionally require the tested CMA command line. These checks
+run offline and fail if controller support or the reviewed prebuilt changes.
+During a deliberate prebuilt update, review the corresponding source, refresh
+`manifest/kernel.json` and rerun the physical controller gate.
+
+```sh
+./scripts/check-controller-support.py --workspace .work/aosp
+./scripts/check-controller-support.py --workspace .work/aosp \
+  --boot-image /path/to/boot.img --require-cma --json
+# Optional: additionally verify the matching kernel source/config/build files.
+./scripts/check-controller-support.py --workspace .work/aosp \
+  --source-dir /path/to/matching/kernel/source --json
+```
+
+The last command accepts a full kernel checkout or an evidence directory with
+the three exact file paths listed in `manifest/kernel.json`; it verifies their
+hashes and the CRKD entries. It does not fetch network data. The audit's checked
+copies are in ignored `.work/kernel-source-evidence/`.
+
+For an incremental boot artifact, explicitly reuse a ramdisk built for the
+existing installation and media. This only reruns the pinned upstream FAT recipe
+with current kernel/DTB/overlay inputs and the selected board command line:
+
+```sh
+./scripts/build.sh --diagnostics --allow-dirty \
+  --repack-boot .work/aosp/out/target/product/rpi5/ramdisk.img \
+  --ramdisk-sha256 5455fac44d51d0fb1dea031ca57f43a6d65c679e71122ef4007df2997bc3414d \
+  --boot-output-dir out/crkd-boot-20260907
+```
+
+This example deliberately reuses the existing SD diagnostic ramdisk; its required
+hash was independently matched to `ramdisk.img` extracted from the tested CMA disk
+image. For another installation, verify its ramdisk before supplying its hash.
+This mode needs only the workspace/Git tools, make, rsync and FAT tools; full
+AOSP build memory/disk capacity checks do not apply. It does
+not rebuild Android, change its product properties, or create a full disk image.
+The new directory contains `boot.img` (a 128 MiB FAT partition), the copied
+`Image`, resolved source manifest, `boot-info.json` and `SHA256SUMS`. Fresh staging
+avoids the upstream directory target retaining an old Image during a repack;
+all FAT payloads are compared to the inputs. No root, loop device or mount is
+needed. Verify with `cd out/crkd-boot-20260907 && sha256sum -c SHA256SUMS`.
+
+**This boot partition is not a whole-disk image for Pi Imager.** It is a build
+and verification artifact; its kernel already matches the working installation,
+so reflashing it will not supply a missing CRKD patch. The
+[closed investigation](exec-plans/completed/0002-crkd-controller.md) established
+working native inputs and a Clone Hero Android preset mismatch. Manual game
+mapping is accepted for the current milestone; automatic mapping is deferred and
+requires no further kernel/image build or diagnostic run. A fresh full appliance
+build still uses the ordinary `build.sh` workflow above.
 
 ## Execution evidence, 2026-09-05–06
 

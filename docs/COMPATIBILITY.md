@@ -1,6 +1,48 @@
 # Compatibility and release gate
 
-## Current status: CMA SD BOOT/DISPLAY PASSED; GAME GATE OPEN
+## Current status: BOOT AND GAME INSTALL PASSED; AUTOMATIC GUITAR MAPPING DEFERRED
+
+On 2026-09-07 the user reported successful Pi 5 Android boot and installation of
+native Android Clone Hero. With the CRKD Les Paul set to **PC / mode 8**, Start
+and strum work. Green initially did not select the Guest profile; after the user
+replaced its Controller binding from `L2` by pressing the physical Green fret,
+the game displayed `Button 1` and Green selected Guest. This establishes
+installation, menu access and one corrected binding; complete gameplay and axes
+are not established by this test. Manual Clone Hero controller mapping is the
+accepted workaround for the current milestone. Automatic mapping is deferred,
+does not block the appliance milestone, and requires no further debugging now.
+The exact game version and controller firmware were not captured. Keep the
+working image and these fixed controller settings.
+
+The [source/input audit](diagnostics/2026-09-07-crkd-input.md) proves that the pinned
+Linux 6.18.26 already includes the requested CRKD xpad support, built in at boot.
+The user's subsequent [button report](diagnostics/2026-09-07-crkd-button-report.md)
+identifies the CRKD in PC / mode 8 as **`1430:4748` X-plorer**, using the already
+packaged AOSP X-plorer keylayout. All five fret press/release pairs reach Android,
+including Green as BUTTON_A. Before changing any binding, the user reported
+Orange acting as Back in the game's menus; the captured Android event for Orange
+is BUTTON_L1. The mapper initially showed Logitech Wireless Mouse, whose Android
+sources include joystick capability. The user then selected the X-plorer and
+found Green bound to L2. Replacing that binding with the physical Green fret made
+the game display Button 1 and allowed Green to select Guest. The kernel/xpad path
+and Android keylayout function correctly. This issue is not a current RiffBoot
+kernel, Android input or flashing problem. Other controls, persistence and gameplay
+remain separate hardware validation; Back, D-pad, earlier strum samples and physical
+axis assignments are not fully verified. These limits do not reopen this issue.
+
+The subsequent [Android preset audit](diagnostics/2026-09-07-android-guitar-defaults.md)
+finds an empty Android mapping in the official v1.1.0.6142-final APK's XInput
+guitar definition, enabled gamepad fallback, and generic defaults Green=LT/L2 and
+Red=LB/L1. This matches the observed mismatch and Orange acting as Back;
+the inspected APK is an official candidate, not a capture of the installed Pi
+version. The accepted conclusion is that Clone Hero's Android build falls back to
+generic gamepad mappings instead of selecting the appropriate five-fret preset.
+No supported external preset-import interface was found during the investigation.
+Future optional compatibility settings are recorded in the
+[backlog](BACKLOG.md#clone-hero-guitar-compatibility-mode), with the mechanism
+intentionally undecided. The [investigation is closed](exec-plans/completed/0002-crkd-controller.md)
+with automatic mapping deferred; no kernel, keylayout, event, APK or image changes
+are part of this disposition.
 
 The user reports that the CMA diagnostic SD image displayed the Android boot
 animation and then reached the Android OS on the Pi 5 16 GB. Its complete new
@@ -55,8 +97,9 @@ collected and exported kernel/DRM evidence without UART: all 26 payload hashes
 pass and both samples completed without reported truncation. No failed-card
 configuration, EEPROM setting or upstream pin was changed.
 
-No Pi 5 is attached to the development environment. Game installation/launch,
-controllers, audio, USB boot and 1080p/60 remain unverified. Source-level
+No Pi 5 is attached to the development environment. Beyond the user-reported
+installation/menu access above, gameplay, full controller support, audio, USB
+boot and 1080p/60 remain unverified. Source-level
 plausibility and application compilation do not prove game compatibility.
 There is no evidence supporting an Android downgrade at this stage.
 
@@ -174,17 +217,26 @@ Packaging sidecars remain historical host-only records; the separate
 ## Official game metadata
 
 The [official release](https://clonehero.net/releases/v1.1.0.6142/), rechecked on
-2026-09-06 against the publisher's current release page, is
+2026-09-07 against the publisher's release page and GitHub release metadata, is
 `v1.1.0.6142`. Its Android link points to the `clonehero-game/releases` GitHub
 release, and the publisher page lists SHA-1
-`9123ee69435df799220380e273edbd998a58db4e`. No publisher SHA-256 was found.
+`9123ee69435df799220380e273edbd998a58db4e`. The GitHub release asset's published
+SHA-256 is
+`76973cb440e00c48fb120e73709313af40af4072a1a14363d20c00227ba75678`.
 The [EULA](https://clonehero.net/eula/) must be affirmatively accepted before
-download. No APK was downloaded or inspected in this session.
+the appliance downloads the game. No APK is packaged or redistributed by
+RiffBoot.
 
-Expected identity `com.srylain.CloneHero` is supported by the publisher's
-[Android installation guide](https://wiki.clonehero.net/books/guides-and-tutorials/page/installation-updating-and-migration-guide);
-the actual APK's package, arm64 ABI, SDK requirements and launch remain unverified.
-On a human-obtained local APK, run:
+After the user reported installation and manually corrected Green, the official
+candidate APK was downloaded for local static input analysis under ignored
+`.work/controller-input-analysis/`. Both publisher hashes match. Its package is
+`com.srylain.CloneHero`, version name `v1.1.0.6142-final`, minimum SDK 25 and target
+SDK 36, with `arm64-v8a`, `armeabi-v7a` and `x86_64` libraries. The existing APK
+identity/ABI checker passes. These facts describe the inspected candidate; the
+installed Pi version remains uncaptured, and the host inspection does not prove
+candidate installation, launch or gameplay. See the
+[APK and preset evidence](diagnostics/2026-09-07-android-guitar-defaults.md#published-apk-evidence).
+On a local APK, run:
 
 ```sh
 ./scripts/check-apk.py /path/to/clone-hero.apk \
@@ -193,7 +245,8 @@ sha256sum /path/to/clone-hero.apk
 ```
 
 This records identity/ABI/SDK data; it does not prove install or playback. A
-locally calculated SHA-256 is an observation, not an official publisher digest.
+locally calculated SHA-256 alone is an observation; compare it with the
+publisher's release-asset digest when one is provided.
 Do not invent an Android 17 install SDK floor; observe PackageInstaller's actual
 result, without using target-SDK bypass flags.
 
@@ -201,8 +254,12 @@ result, without using target-SDK bypass flags.
 
 The CMA diagnostic image has now booted successfully. Use that existing working
 SD card for this gate; **no reflash is needed**. The original untouched
-compatibility image remains the failed reference. No game installation or launch
-has yet been reported on the test device.
+compatibility image remains the failed reference. Installation/menu access is
+now user-reported, and the manually corrected Green binding selects Guest. Manual
+controller mapping is accepted. Full controls, gameplay and persistence remain
+ordinary appliance validation; automatic fresh-install mapping is deferred and
+is not a milestone gate. No repeat controller diagnostic or setup is required to
+close this investigation.
 
 1. Boot the working CMA diagnostic SD with the same HDMI, stock power/cooling
    and keyboard/mouse. Preserve its completed export before installing anything.
@@ -224,9 +281,12 @@ has yet been reported on the test device.
    song directory, scan a legally owned test song, and test play at the 1080p/60
    target with HDMI audio. Record installation and menu results even if song or
    controller setup needs more work. Capture exact on-screen errors on failure.
-5. Connect a CRKD guitar in supported PC/USB receiver mode; map controls in the
-   game. Also try a generic USB controller, Bluetooth if available, and test
-   reconnect. Do not infer the need for kernel drivers without observing failure.
+5. Keep the CRKD Les Paul in **PC / dial 8** and use Clone Hero's manual controller
+   mapping where needed; this is accepted for the current milestone. The physical
+   Green fret has already been rebound successfully as Button 1 and selects Guest;
+   verify the remaining frets and controls, reconnect behavior and persistence.
+   Also try a generic USB controller and Bluetooth if available. Do not infer the
+   need for kernel drivers without observing failure.
 
 For the default USB appliance image, use `./scripts/build.sh --jobs 4`, flash
 `out/riffboot-rpi5-0.1.0-dev.img.xz` to spare USB media, and use an existing EEPROM

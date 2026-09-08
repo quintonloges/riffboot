@@ -61,7 +61,7 @@ def main():
             "-keyalg", "RSA", "-keysize", "2048", "-validity", "3650",
             "-dname", "CN=RiffBoot local development", "-noprompt")
         keystore.chmod(0o600)
-    for app in [ROOT / "apps/launcher", ROOT / "apps/song-manager"]:
+    for app in [ROOT / "apps/launcher", ROOT / "apps/song-manager", ROOT / "apps/controller-check"]:
         blueprint = (app / "Android.bp").read_text()
         module = re.search(r'name:\s*"([A-Za-z0-9_]+)"', blueprint).group(1)
         minimum = re.search(r'min_sdk_version:\s*"(\d+)"', blueprint).group(1)

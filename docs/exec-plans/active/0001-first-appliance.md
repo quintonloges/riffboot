@@ -11,6 +11,18 @@ through board composition and passes host checks. Use the working SD for the
 official-game gate before the full appliance image. Keep this plan active until
 the remaining hardware gates are satisfied.
 
+2026-09-07 update: the user reports successful native Android Clone Hero
+installation and access to its Guest-profile menu. CRKD Les Paul Start and strum
+work in PC / mode 8. Rebinding physical Green from L2 to Button 1 lets it select
+Guest. The [closed controller investigation](../completed/0002-crkd-controller.md)
+establishes correct kernel/xpad and Android keylayout delivery; Clone Hero's
+Android build falls back to generic gamepad fret mappings. Manual game mapping
+is accepted for this milestone. Automatic mapping is deferred and does not block
+this plan; the optional future settings feature is in the
+[backlog](../../BACKLOG.md#clone-hero-guitar-compatibility-mode). Continue ordinary
+appliance/gameplay validation without repeating this investigation, the completed
+installation, or changing the current image/input stack for this issue.
+
 ## Objective
 
 Take the initial repository (only AGENTS.md at commit `8bf66c8`) to a reproducible

@@ -53,7 +53,7 @@ while (($#)); do
 done
 
 missing=()
-for required_command in git python3 sha256sum xz; do
+for required_command in git python3 sha256sum xz mcopy; do
     command -v "${required_command}" >/dev/null 2>&1 || missing+=("${required_command}")
 done
 ((${#missing[@]} == 0)) || riffboot_die "missing release tools: ${missing[*]}"
@@ -136,6 +136,10 @@ grep -qx "source_digest=${source_input_digest}" "${managed_marker}" || \
 # cannot establish that assembly copied those inputs successfully.
 partition_evidence="$("${script_dir}/verify-image-content.py" "${image_path}" \
     --product-out "$(dirname "${image_path}")")"
+controller_args=(--workspace "${workspace}" --boot-image "$(dirname "${image_path}")/boot.img" --json)
+[[ "${product}" == "aosp_rpi5" ]] || controller_args+=(--require-cma)
+controller_evidence="$("${script_dir}/check-controller-support.py" "${controller_args[@]}" |
+    python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), separators=(",", ":")))')"
 
 raw_hash="$(sha256sum "${image_path}" | awk '{print $1}')"
 manifest_hash="$(sha256sum "${staged_manifest}" | awk '{print $1}')"
@@ -174,6 +178,7 @@ fi
     printf 'raw_image=%s\n' "${image_path}"
     printf 'raw_sha256=%s\n' "${raw_hash}"
     printf '%s\n' "${partition_evidence}"
+    printf 'controller_verification=%s\n' "${controller_evidence}"
     printf 'artifact=%s\n' "$(basename "${compressed}")"
     printf 'artifact_sha256=%s\n' "${compressed_hash}"
 } > "${staged_build_info}"

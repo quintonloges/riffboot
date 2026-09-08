@@ -16,6 +16,14 @@ RiffBoot adds only its product configuration, apps and documented overlays or
 explicit patches. The default appliance variant is `user` with network ADB off.
 Release signing, verified boot and SELinux behavior remain hardware/release gates.
 
+The pinned `device/brcm/rpi5-kernel` project supplies a prebuilt ARM64 Image,
+DTBs, overlays and modules. The Android build copies these; it does not compile
+Linux. `manifest/kernel.json` records the corresponding Raspberry Vanilla Linux
+source revision, defconfig and checked hashes. xpad, USB HID and evdev are already
+built in, including upstream CRKD LP/SG support. Build and packaging validate the
+prebuilt and the Image extracted from the FAT boot partition, retaining generic
+Android input mappings. See [the source/input audit](diagnostics/2026-09-07-crkd-input.md).
+
 The SD-only `riffboot_rpi5_diagnostics` userdebug product inherits the upstream
 compatibility product directly, without the appliance layer. It adds a bounded
 init-started collector under `product/diagnostics/`, with userdata storage and a
@@ -40,6 +48,11 @@ See the [accepted decision](design-docs/0003-pi5-cma.md) and
   rescan behavior are compatibility gates.
 * Existing AOSP Settings: network, Bluetooth/controllers, sound/display, advanced
   configuration and emergency recovery. Generic controller drivers are preserved.
+* `apps/controller-check/`: optional, independently installable foreground input
+  observer for unresolved controller faults. It records Android device identities,
+  key scan codes and axes during an explicit test and exports through the document
+  picker. It has no HOME role, permissions, remapping or background capture, and
+  is not included in normal appliance products.
 
 Applications use framework Java APIs and Soong; no third-party runtime library
 or Google services are needed. The apps are platform-signed system apps. The
@@ -50,6 +63,21 @@ partition's permissions configuration. Songs checks shared-storage special
 access and requests local-network permission when needed. No shared system UID
 is used. Local Java tests exercise policy and untrusted data handling; host
 resource compilation and API compilation complement the full AOSP build.
+
+## Controller compatibility boundary
+
+Preserve native input behavior by default. Compatibility fixes should be optional,
+narrowly scoped, reversible, and applied only when the normal path does not work.
+Manual controller mapping inside Clone Hero is accepted for the current appliance
+milestone. The CRKD PC / dial 8 investigation established working xpad and Android
+keylayout delivery; automatic game preset selection is deferred and does not block
+the milestone. No controller event semantics or image behavior changes follow.
+
+A future **Clone Hero Guitar Compatibility Mode** belongs in RiffBoot-specific
+settings/configuration, defaults OFF, and must preserve controllers that already
+work. Its implementation mechanism is intentionally undecided. Controller identity,
+reversibility and hardware calibration requirements are recorded in the
+[backlog](BACKLOG.md#clone-hero-guitar-compatibility-mode).
 
 ## Launch and acquisition boundary
 

@@ -55,6 +55,48 @@ class BuildSelectionTests(unittest.TestCase):
             with self.subTest(args=args):
                 self.assertNotEqual(script("build.sh", "--dry-run", *args).returncode, 0)
 
+    def test_boot_repack_is_explicit_and_skips_android_build_and_disk_assembly(self):
+        result = script("build.sh", "--dry-run", "--diagnostics",
+                        "--repack-boot", "/tmp/existing-ramdisk.img",
+                        "--ramdisk-sha256", "a" * 64,
+                        "--boot-output-dir", "/tmp/new-boot-artifacts")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("rebuild-boot.py", result.stdout)
+        self.assertIn("--product riffboot_rpi5_diagnostics", result.stdout)
+        self.assertNotIn("lunch ", result.stdout)
+        self.assertNotIn("systemimage", result.stdout)
+        self.assertNotIn("rpi5-mkimg.sh", result.stdout)
+
+    def test_boot_repack_rejects_missing_or_conflicting_options(self):
+        for args in [("--repack-boot",), ("--repack-boot", "/tmp/ramdisk.img"),
+                     ("--boot-output-dir", "/tmp/output"),
+                     ("--repack-boot", "/tmp/ramdisk.img", "--boot-output-dir",
+                      "/tmp/output", "--ramdisk-sha256", "a" * 64, "--no-image"),
+                     ("--repack-boot", "/tmp/ramdisk.img", "--boot-output-dir", "/tmp/output"),
+                     ("--ramdisk-sha256", "a" * 64)]:
+            with self.subTest(args=args):
+                self.assertNotEqual(script("build.sh", "--dry-run", *args).returncode, 0)
+
+    def test_boot_repack_preflight_rejects_unverified_ramdisk_and_existing_output(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            ramdisk = directory / "ramdisk.img"
+            ramdisk.write_bytes(b"a ramdisk from another build")
+            output = directory / "output"
+            args = ("--check", "--repack-boot", str(ramdisk),
+                    "--ramdisk-sha256", "0" * 64, "--boot-output-dir", str(output))
+            result = script("build.sh", *args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("ramdisk SHA-256 mismatch", result.stderr)
+            self.assertFalse(output.exists())
+            output.mkdir()
+            marker = output / "preserve.txt"
+            marker.write_text("existing artifact")
+            result = script("build.sh", *args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("output directory already exists", result.stderr)
+            self.assertEqual(marker.read_text(), "existing artifact")
+
     def test_compatibility_rejects_contradictory_flags_in_either_order(self):
         for option in [("--boot-media", "usb"), ("--variant", "user")]:
             for args in [("--compatibility", *option), (*option, "--compatibility")]:
