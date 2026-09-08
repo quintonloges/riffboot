@@ -10,6 +10,9 @@ CMA command-line override subsequently restored graphics and booted Android on
 that Pi 5 16 GB. See the [hardware result](diagnostics/2026-09-06-cma-boot-success.md)
 and
 [COMPATIBILITY.md](COMPATIBILITY.md) for the release gates.
+The user subsequently confirmed a clean native Android Clone Hero playthrough
+on 2026-09-07. The basic game gate is passed; the next build is the full appliance.
+See [the gameplay record](diagnostics/2026-09-07-gameplay-success.md).
 
 ## Builder requirements
 
@@ -131,7 +134,7 @@ The later [CMA experiment](#cma-diagnostic-experiment) reused that verified raw
 image and booted successfully. Future diagnostic source builds use the board
 wrapper directly; preserve the historical artifacts rather than overwriting them.
 
-After the official-game gate passes on the working SD, build the appliance:
+The basic game gate has passed on the user's Pi. Build the appliance next:
 
 ```sh
 ./scripts/build.sh --jobs 4
@@ -148,6 +151,17 @@ location. It cannot contain this source checkout. Only bounded project build
 inputs are copied into a marked `vendor/riffboot/` directory; host tools, Git
 metadata and the AOSP workspace cannot recurse into that copy. Build refreshes
 the owned copy and refuses an existing unowned vendor directory.
+
+Partition builds always use AOSP's normal incremental Soong/Ninja path. The
+wrapper sets `DISABLE_AUTO_INSTALLCLEAN=true` for its `m` invocation, so a
+product or variant change does not discard the existing installed outputs before
+the dependency graph runs. Changed inputs still rebuild, and AOSP clean-spec
+steps still apply. The wrapper does not invoke `m clean`, `m clobber` or
+`m installclean`; use a fresh workspace or an explicit AOSP clean target when a
+deliberate clean build is required. Because skipping automatic installclean can
+leave stale staged files when configurations are mixed, keep repeated builds on
+the same product/variant and use a fresh workspace for final validation after a
+configuration change.
 
 RiffBoot USB, SD and diagnostics now use the device codename `riffboot_rpi5` to
 select the [composed board](design-docs/0003-pi5-cma.md). Their workspace output
@@ -235,10 +249,11 @@ out/riffboot-rpi5-0.1.0-dev.source-manifest.xml
 SD, compatibility and diagnostic prefixes are `riffboot-rpi5-sd`,
 `riffboot-compatibility-rpi5` and `riffboot-diagnostics-rpi5`.
 The raw image remains in AOSP's product output.
-Switching products runs AOSP's `installclean`, which removes generated raw images
-from that directory. Keep investigation baselines outside the AOSP output tree;
-a verified `.img.xz` can reproduce its exact raw bytes. The `out/` compressed
-artifacts and provenance are outside Android's cleanup scope.
+The incremental wrapper preserves generated raw images in that directory until
+the upstream image recipe creates a new one. Keep investigation baselines outside
+the AOSP output tree; a verified `.img.xz` can reproduce its exact raw bytes.
+The `out/` compressed artifacts and provenance are outside Android's cleanup
+scope.
 The wrapper refuses existing artifacts unless explicitly replaced. Run
 `sha256sum -c FILE.sha256` from the artifact directory to verify a checksum.
 

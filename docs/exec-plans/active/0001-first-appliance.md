@@ -7,8 +7,9 @@ test failed with no HDMI output. Captured tombstones prove repeated
 SurfaceFlinger/Mesa initialization failure. The controlled CMA diagnostic image
 then booted into Android on the user's Pi 5 16 GB, with logs confirming
 firmware/graphics recovery and unchanged EEPROM. The workaround is integrated
-through board composition and passes host checks. Use the working SD for the
-official-game gate before the full appliance image. Keep this plan active until
+through board composition and passes host checks. The user has now confirmed a
+clean native Android Clone Hero playthrough. Build the full appliance next while
+preserving the working SD. Keep this plan active until
 the remaining hardware gates are satisfied.
 
 2026-09-07 update: the user reports successful native Android Clone Hero
@@ -23,11 +24,82 @@ this plan; the optional future settings feature is in the
 appliance/gameplay validation without repeating this investigation, the completed
 installation, or changing the current image/input stack for this issue.
 
+Later 2026-09-07 update: the user confirms the Android APK is viable on Pi 5 and
+the game plays through cleanly. The [basic game gate has passed](../../diagnostics/2026-09-07-gameplay-success.md).
+The next slice is the first full appliance image and its end-to-end acceptance;
+automatic guitar mapping remains deferred. Exact installed APK identity and
+measured performance remain evidence to collect, not reasons to repeat the
+completed viability test.
+
 ## Objective
 
 Take the initial repository (only AGENTS.md at commit `8bf66c8`) to a reproducible
 upstream build and minimal appliance. Verify what the host permits, with no
 fictional flashable artifact or hardware result.
+
+## First appliance build, 2026-09-07
+
+The user-confirmed clean playthrough authorizes advancing beyond the compatibility
+baseline. Build the existing full USB `riffboot_rpi5-cp2a-user` product, preserving
+the working SD and all earlier artifacts. No automatic mapping work is included.
+
+- [x] Record the user's completed playthrough and retire the pending basic game gate.
+- [x] Run full repository validation: 89 Python tests, manifest/shell checks,
+  launcher policy and 59 song assertions including real loopback transfers pass.
+  Log: `.work/logs/appliance-tests-host-20260907.log`.
+- [x] Run strict pinned-workspace/controller preflight for the appliance product.
+  Log: `.work/logs/appliance-preflight-host-20260907.log`. The initial sandbox
+  attempt could not see loop devices; the normal host check passed.
+- [ ] Complete USB user partition compilation and inspect the resulting composition.
+- [ ] Assemble with the pinned upstream image script and run read-only filesystem,
+  image-content, kernel/input/CMA, app signature/permission and image-derived
+  VINTF checks.
+- [ ] Package a separately named appliance artifact with source provenance,
+  checksum and full decompression verification.
+- [ ] Disable/remove the two session-owned temporary swap files after build work.
+- [ ] User Pi acceptance on separate media: first-run installation, USB/LAN songs,
+  game scan/play, configured reboot, exit/missing-game fallback and Settings.
+
+Partition compilation started at approximately 2026-09-08 00:14 UTC (September 7
+local time): `taskset -c 0,2,4,6 ./scripts/build.sh --boot-media usb --jobs 4
+--allow-dirty --no-image`. The dirty development override records the accompanying
+documentation updates; upstream pins stay clean. Build inputs must remain frozen
+until packaging. Logs: `.work/logs/build-appliance-20260907{.log,.resources.log,.memory.tsv}`.
+The measured host-memory workaround uses two new temporary 8 GiB files under
+`.work/appliance-20260907/`, giving 24 GiB total swap; preserve original `/dev/sdc`.
+The OOM counter was 2 before this build. Setup and cleanup helpers are confined
+to those exact two files; no persistent host configuration changed.
+
+The first attempt was intentionally stopped during dependency analysis at
+00:16 UTC, exit 143, after review found that confirming manual play could allow
+an early automatic launch when HOME was recreated in the same boot. The fix
+records the current boot in the same synchronous acknowledgment commit that
+enables automatic startup; an unknown boot leaves auto-start disabled. The
+architecture description is updated. Full repository tests pass again (89 Python,
+launcher policy and 59 real-loopback song assertions), and all three standalone
+apps compile, align and verify their development signatures against Android 17.
+Logs: `.work/logs/appliance-{tests,apps}-startup-fix-20260907.log`.
+No other concrete source/product blocker was found in the focused review.
+
+The corrected partition build reuses the same target, pins, four jobs and memory
+setup. Its logs are `.work/logs/build-appliance-retry-20260907{.log,.resources.log,.memory.tsv}`.
+The first attempt's logs remain preserved. Pi acceptance must include returning
+from manual play, acknowledging success, recreating HOME during that boot and
+confirming that automatic launch waits until the next boot.
+
+Dependency analysis completed at approximately 00:34 UTC with peak sampled swap
+18.53 GiB and no new OOM event (counter remains 2). After analysis ended and RAM
+was released, widened only the active build process tree to the previously
+tested eight physical-core mask `0,2,4,6,8,10,12,14`, retaining four build jobs.
+The exact process/thread change is recorded at
+`.work/appliance-20260907/compile-affinity.json`. No Pi performance setting changed.
+
+At approximately 00:49 UTC the user requested leaving the job running while
+switching to a cheaper model for monitoring. The build is still active (about
+12,500 actions, 9%, no failed target). Unified exec session **37774**, wrapper
+host PID **57698**, and complete follow-on commands/verification/cleanup are
+recorded in ignored `.work/appliance-20260907/HANDOFF.md`. Resume this existing
+job; do not start another build or remove its active temporary swap.
 
 ## Execution slices
 
@@ -43,8 +115,9 @@ fictional flashable artifact or hardware result.
 - [x] Resolve the reported compatibility SD boot/display failure using captured
   evidence and a controlled CMA workaround on the tested Pi 5 16 GB; preserve
   the failed card, original compatibility artifact and working CMA SD.
-- [ ] Compatibility: human accepts EULA; current official APK installs and plays
-  on actual Pi 5/Android 17. No downgrade has evidence supporting it.
+- [x] Compatibility: native Android APK installs and plays through cleanly on the
+  user's Pi 5; confirmed 2026-09-07. Exact installed APK identity and acquisition
+  details remain to be recorded for release. No downgrade is justified.
 - [x] M1 implementation: HOME/fallback shell, Settings escape, controller-agnostic
   discovery, power confirmation, persistent manual-play acknowledgment and
   once-per-boot automatic attempt.
@@ -739,12 +812,13 @@ display-timing experiments or appliance build are justified yet.
   17 Markdown files, changed product/test/docs whitespace and `git diff --check`.
   A separate `out/riffboot-diagnostics-cma320-rpi5-0.1.0-dev.hardware-observation.json`
   records the later user test; original packaging-time sidecars remain unchanged.
-- [ ] Observe official Clone Hero install, menu and representative play on the
-  existing working CMA SD. Official release/EULA pages were rechecked on
+- [x] Observe native Android Clone Hero install, menu and play on the user's
+  existing Pi 5 setup; clean playthrough confirmed 2026-09-07. Exact installed
+  APK identity remains uncaptured. Official release/EULA pages were rechecked on
   2026-09-06: v1.1.0.6142 and publisher SHA-1 remain unchanged. No APK was
   downloaded or EULA accepted by the agent. The Files/USB installation path is
-  present in pinned source and built system contents. Use ordinary installer
-  prompts, record exact failures, and do not bypass platform SDK restrictions.
+  present in pinned source and built system contents. Those historical
+  acquisition checks preceded the user-performed installation/play test.
 
 The user-reported firmware HDMI observation and completed card capture are
 recorded above. The [successful CMA comparison](../../diagnostics/2026-09-06-cma-boot-success.md)
@@ -754,8 +828,8 @@ The earlier read-only card constraint is unchanged. The separate diagnostic
 product, raw image, compressed artifact and all planned host checks are complete.
 No EEPROM, failed-card or upstream configuration changed.
 
-The next step is the [official-game gate](../../COMPATIBILITY.md#minimal-pi-side-gate)
-on the existing working SD, without reflashing or UART.
+The [basic game gate](../../COMPATIBILITY.md#minimal-pi-side-gate) is now passed.
+Proceed to the full appliance build and preserve the working SD.
 
 ## Next session handoff
 
@@ -769,13 +843,15 @@ on the existing working SD, without reflashing or UART.
    integration passes actual AOSP config and boot-payload checks. Do not repeat
    the large capture or original failed boot test. Preserve the failed card and
    working CMA SD. Future RiffBoot builds use output directory `riffboot_rpi5`.
-3. Run the [minimal official-game gate](../../COMPATIBILITY.md#minimal-pi-side-gate)
-   on the working SD. Record the image hash, human-obtained APK hash, installation,
-   game-menu and play results. No ADB or new image is needed for this step.
-4. Review/commit the source before a clean release build; avoid publishing dirty
-   development overrides as releases. Build `./scripts/build.sh --jobs 4` for the
-   **USB** appliance and perform the complete first-run/install/play/import/
-   reboot/fallback acceptance sequence.
+3. The user-confirmed clean native Android playthrough closes the basic game
+   gate. Preserve its evidence and manual game mapping; automatic presets are
+   deferred. Record exact image/APK identity when available without repeating
+   installation or controller diagnostics.
+4. Build the full appliance using `./scripts/build.sh --jobs 4` for **USB**, or
+   `--boot-media sd` if the user chooses a separate microSD. Record any dirty
+   development override; a clean release requires reviewed committed inputs.
+   Verify the resulting image on the host, then perform the complete appliance
+   first-run/install/play/import/reboot/fallback sequence on separate media.
 5. Record actual results and revise game-path labels if needed. Keep this plan
    active until artifact and hardware gates are closed.
 

@@ -7,6 +7,12 @@ Clone Hero allows Guest selection. Manual game controller mapping is the accepte
 workaround; closing this investigation does not claim automatic mapping or full
 gameplay validation.
 
+Subsequent evidence: the user has now confirmed a clean Android playthrough on
+Pi 5. See [the gameplay record](../../diagnostics/2026-09-07-gameplay-success.md).
+This advances the appliance plan; automatic mapping remains deferred and this
+investigation stays closed. Unverified gameplay statements below describe the
+evidence available at investigation closeout.
+
 ## Closeout decision
 
 The accepted conclusion is that the CRKD Les Paul in PC / dial 8 delivers the

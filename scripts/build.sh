@@ -122,7 +122,7 @@ if ((dry_run)); then
     fi
     printf 'source build/envsetup.sh\n'
     printf 'lunch %q\n' "${lunch_target}"
-    printf 'RIFFBOOT_VERSION=%q m -j%q bootimage systemimage vendorimage\n' \
+    printf 'RIFFBOOT_VERSION=%q DISABLE_AUTO_INSTALLCLEAN=true m -j%q bootimage systemimage vendorimage\n' \
         "$(tr -d '[:space:]' < "${RIFFBOOT_ROOT}/VERSION")" "${jobs}"
     if ((!skip_image)); then
         printf 'bash -e -o pipefail ./rpi5-mkimg.sh\n'
@@ -193,7 +193,10 @@ set +u
 # shellcheck disable=SC1091
 source build/envsetup.sh
 lunch "${lunch_target}"
-m -j"${jobs}" bootimage systemimage vendorimage
+# Keep the standard Soong/Ninja dependency graph incremental across wrapper runs.
+# AOSP's automatic installclean is intentionally disabled; explicit clean targets
+# remain available when a clean build is actually required.
+DISABLE_AUTO_INSTALLCLEAN=true m -j"${jobs}" bootimage systemimage vendorimage
 set -u
 
 controller_args=(--workspace "${workspace}" --boot-image "${ANDROID_PRODUCT_OUT}/boot.img")

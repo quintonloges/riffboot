@@ -1,14 +1,24 @@
 # Compatibility and release gate
 
-## Current status: BOOT AND GAME INSTALL PASSED; AUTOMATIC GUITAR MAPPING DEFERRED
+## Current status: NATIVE ANDROID GAMEPLAY PASSED; APPLIANCE ACCEPTANCE NEXT
+
+On 2026-09-07 the user confirmed that the Android APK on the Pi 5 is a viable
+target and the game plays through cleanly. **The basic game-viability gate is
+passed.** Proceed to the full appliance image and its first-run, song import,
+startup and recovery checks. The [gameplay record](diagnostics/2026-09-07-gameplay-success.md)
+distinguishes this user-performed playthrough from measured performance and
+remaining appliance tests. Manual game mapping is accepted; automatic guitar
+mapping remains deferred.
+
+### Earlier controller observations
 
 On 2026-09-07 the user reported successful Pi 5 Android boot and installation of
 native Android Clone Hero. With the CRKD Les Paul set to **PC / mode 8**, Start
 and strum work. Green initially did not select the Guest profile; after the user
 replaced its Controller binding from `L2` by pressing the physical Green fret,
 the game displayed `Button 1` and Green selected Guest. This establishes
-installation, menu access and one corrected binding; complete gameplay and axes
-are not established by this test. Manual Clone Hero controller mapping is the
+installation, menu access and one corrected binding; that earlier test did not
+establish complete gameplay or axes. Manual Clone Hero controller mapping is the
 accepted workaround for the current milestone. Automatic mapping is deferred,
 does not block the appliance milestone, and requires no further debugging now.
 The exact game version and controller firmware were not captured. Keep the
@@ -26,7 +36,7 @@ sources include joystick capability. The user then selected the X-plorer and
 found Green bound to L2. Replacing that binding with the physical Green fret made
 the game display Button 1 and allowed Green to select Guest. The kernel/xpad path
 and Android keylayout function correctly. This issue is not a current RiffBoot
-kernel, Android input or flashing problem. Other controls, persistence and gameplay
+kernel, Android input or flashing problem. Other controls and persistence
 remain separate hardware validation; Back, D-pad, earlier strum samples and physical
 axis assignments are not fully verified. These limits do not reopen this issue.
 
@@ -97,10 +107,11 @@ collected and exported kernel/DRM evidence without UART: all 26 payload hashes
 pass and both samples completed without reported truncation. No failed-card
 configuration, EEPROM setting or upstream pin was changed.
 
-No Pi 5 is attached to the development environment. Beyond the user-reported
-installation/menu access above, gameplay, full controller support, audio, USB
-boot and 1080p/60 remain unverified. Source-level
-plausibility and application compilation do not prove game compatibility.
+No Pi 5 is attached to the development environment. The user has now verified
+installation, menu access and a clean playthrough. Full controller coverage,
+audio measurements, USB boot and sustained measured 1080p/60 remain unverified.
+Source-level plausibility and application compilation alone do not prove
+hardware behavior.
 There is no evidence supporting an Android downgrade at this stage.
 
 Host evidence now includes a complete pinned 1,071-project sync, passing
@@ -121,7 +132,7 @@ is on `android-17.0`. Concrete pins are recorded in `manifest/pins.json`:
 AOSP manifest `5bc9a7ce1cd78dd53613bbfd0ebf506e1e4adb0f`, Raspberry Vanilla
 manifest `a155dda7f0db82d9b8076c1f39f41db4167fcb73`, Pi 5 device
 `25a7ccffe9d769039906859f5641967e1aaa7564` and 17 other replacement-project commits.
-The first image to validate is the minimally composed upstream Pi 5 product.
+The minimally composed Pi 5 baseline has now passed the user-reported game gate.
 The official Clone Hero APK must be obtained by a human who accepts its EULA;
 this repository and image never include it.
 
@@ -252,14 +263,13 @@ result, without using target-SDK bypass flags.
 
 ## Minimal Pi-side gate
 
-The CMA diagnostic image has now booted successfully. Use that existing working
-SD card for this gate; **no reflash is needed**. The original untouched
-compatibility image remains the failed reference. Installation/menu access is
-now user-reported, and the manually corrected Green binding selects Guest. Manual
-controller mapping is accepted. Full controls, gameplay and persistence remain
-ordinary appliance validation; automatic fresh-install mapping is deferred and
-is not a milestone gate. No repeat controller diagnostic or setup is required to
-close this investigation.
+**Passed by user report on 2026-09-07:** Android boots, the native APK installs,
+and the game plays through cleanly with manual controller mapping accepted.
+Preserve the working CMA diagnostic SD. The original untouched compatibility
+image remains the failed reference. The procedure below is retained for future
+baseline reproduction, not a request to repeat the completed test. Exact APK
+identity, measured performance, full control/axis coverage and persistence still
+belong in the acceptance record. Automatic fresh-install mapping remains deferred.
 
 1. Boot the working CMA diagnostic SD with the same HDMI, stock power/cooling
    and keyboard/mouse. Preserve its completed export before installing anything.
@@ -288,10 +298,13 @@ close this investigation.
    Also try a generic USB controller and Bluetooth if available. Do not infer the
    need for kernel drivers without observing failure.
 
+## Appliance acceptance after the gate
+
 For the default USB appliance image, use `./scripts/build.sh --jobs 4`, flash
 `out/riffboot-rpi5-0.1.0-dev.img.xz` to spare USB media, and use an existing EEPROM
 boot order that permits USB. Do not overwrite EEPROM settings. First boot with
-only the boot storage attached, then test insertion of a song drive. Fixed `sda`
+the working SD set aside and only the USB boot storage attached, then test
+insertion of a song drive. Fixed `sda`
 mount paths may fail if another disk enumerates first; this is a known limitation.
 
 Additionally verify first-run EULA/download/install,

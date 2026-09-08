@@ -37,6 +37,10 @@ complete disk image is a fresh installation and is not a data-preserving update.
 
 ## Acceptance gates
 
+The basic native Android game-viability gate passed by user report on 2026-09-07:
+the game plays through cleanly on Pi 5. Full appliance acceptance and measured
+performance remain open; see [the gameplay record](diagnostics/2026-09-07-gameplay-success.md).
+
 1. A pinned upstream image boots on Pi 5 and the current official Android game
    installs and launches. Until observed, all appliance builds are experimental.
 2. The shell installs the game without shell access and safely recovers from exit,

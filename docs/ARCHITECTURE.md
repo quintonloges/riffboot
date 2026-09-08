@@ -84,8 +84,10 @@ reversibility and hardware calibration requirements are recorded in the
 HOME may make one automatic game-launch attempt per boot. The attempt is
 persisted before dispatch; returning to HOME never triggers a loop. First-run
 manual play does not itself prove the game works: the user confirms a successful
-session before automatic launching is enabled. A missing or unlaunchable package
-leaves the shell available. No component reboots to recover the game.
+session before automatic launching is enabled. That acknowledgment consumes the
+current boot in the same durable update, so the first automatic attempt can only
+occur after a later boot. A missing or unlaunchable package leaves the shell
+available. No component reboots to recover the game.
 
 Only the provider knows official acquisition URLs. It supplies version, official
 source, EULA, checksum status and provenance from the packaged

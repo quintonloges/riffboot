@@ -295,8 +295,22 @@ public final class MainActivity extends Activity {
                         + "your display and controller work. RiffBoot will try once per boot.")
                 .setPositiveButton("Game worked — enable", (dialog, which) -> {
                     playConfirmationShown = false;
+                    long boot = currentBootCount();
+                    if (boot < 0) {
+                        boolean saved = preferences.edit()
+                                .putBoolean(KEY_AUTO_START, false)
+                                .remove(KEY_MANUAL_PLAY_PENDING)
+                                .remove(KEY_MANUAL_PLAY_BOOT)
+                                .commit();
+                        status.setText(saved
+                                ? "Could not identify this boot; automatic startup remains disabled"
+                                : "Could not save startup behavior; return to RiffBoot and try again");
+                        return;
+                    }
+                    // Consume this boot in the enabling commit so HOME recreation cannot launch early.
                     if (preferences.edit()
                             .putBoolean(KEY_AUTO_START, true)
+                            .putLong(KEY_CONSUMED_BOOT, boot)
                             .remove(KEY_MANUAL_PLAY_PENDING)
                             .remove(KEY_MANUAL_PLAY_BOOT)
                             .commit()) {

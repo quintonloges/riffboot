@@ -21,6 +21,7 @@ class BuildSelectionTests(unittest.TestCase):
         result = script("build.sh", "--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("lunch riffboot_rpi5-cp2a-user\n", result.stdout)
+        self.assertIn("DISABLE_AUTO_INSTALLCLEAN=true m -j", result.stdout)
         self.assertIn("bootimage systemimage vendorimage", result.stdout)
         self.assertIn("rpi5-mkimg.sh", result.stdout)
 

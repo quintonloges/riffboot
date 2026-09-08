@@ -1,14 +1,16 @@
 # Using RiffBoot
 
 RiffBoot is still a development project. There is no published appliance image
-to download yet. A local diagnostic SD has booted Android on the user's Pi 5;
-the game and appliance experience still need testing. These instructions are for
+to download yet. The user has confirmed that native Android Clone Hero plays
+through cleanly on the Pi 5. The full appliance experience still needs testing.
+These instructions are for
 testing a development image;
 the [compatibility record](COMPATIBILITY.md) lists the open checks.
 
 The `riffboot-compatibility-rpi5` build uses a microSD card and stock system
-screens. The current [short compatibility test](COMPATIBILITY.md#minimal-pi-side-gate)
-uses the working CMA diagnostic SD. The instructions below describe the appliance product.
+screens. The completed [short compatibility test](COMPATIBILITY.md#minimal-pi-side-gate)
+used the working CMA diagnostic setup. Preserve that SD; test the appliance on
+separate media. The instructions below describe the appliance product.
 
 ## Flash and boot
 
@@ -22,6 +24,9 @@ uses the working CMA diagnostic SD. The instructions below describe the applianc
    or controller. Use media of at least 16 GB; a larger drive is recommended.
 4. Insert the boot drive and power on. USB boot requires the Pi's existing boot
    order to allow USB. RiffBoot does not change the Pi's bootloader settings.
+
+For the first USB appliance test, power off and set the working diagnostic SD
+aside before booting the USB drive. Keep that SD intact as your working fallback.
 
 For the current USB development image, connect other USB storage **after the Pi
 has booted**. The inherited storage configuration assumes the boot drive is the
