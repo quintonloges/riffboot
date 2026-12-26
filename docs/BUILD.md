@@ -11,8 +11,9 @@ that Pi 5 16 GB. See the [hardware result](diagnostics/2026-09-06-cma-boot-succe
 and
 [COMPATIBILITY.md](COMPATIBILITY.md) for the release gates.
 The user subsequently confirmed a clean native Android Clone Hero playthrough
-on 2026-09-07. The basic game gate is passed; the next build is the full appliance.
-See [the gameplay record](diagnostics/2026-09-07-gameplay-success.md).
+on 2026-09-07. The basic game gate is passed, and the first USB appliance
+artifact is now packaged; Pi 5 appliance acceptance remains open. See
+[the gameplay record](diagnostics/2026-09-07-gameplay-success.md).
 
 ## Builder requirements
 
@@ -134,7 +135,8 @@ The later [CMA experiment](#cma-diagnostic-experiment) reused that verified raw
 image and booted successfully. Future diagnostic source builds use the board
 wrapper directly; preserve the historical artifacts rather than overwriting them.
 
-The basic game gate has passed on the user's Pi. Build the appliance next:
+The basic game gate has passed on the user's Pi. Build or reproduce the USB
+appliance with:
 
 ```sh
 ./scripts/build.sh --jobs 4
@@ -169,9 +171,9 @@ directory is `out/target/product/riffboot_rpi5/`; untouched compatibility remain
 `out/target/product/rpi5/`. Artifact prefixes and product names are unchanged.
 The hardware selector remains `androidboot.hardware=rpi5`. The source command
 line appends exactly the CMA argument tested on the user's SD, without an
-upstream patch. Product/board evaluation and an isolated execution of the real
-upstream boot-image recipe validate the integration; no full appliance image
-has yet been built from it.
+upstream patch. Product/board evaluation, the full USB build and an isolated
+execution of the real upstream boot-image recipe validate the integration. The
+packaged development artifact still requires hardware acceptance.
 
 | Command | Option | Behavior |
 | --- | --- | --- |
@@ -188,6 +190,59 @@ has yet been built from it.
 `--skip-image` is an alias for `--no-image`. Clean release inputs are the default;
 commit reviewed source changes before a reproducible build. Never place a Clone
 Hero APK or songs in product inputs or the Android source workspace.
+
+### USB audio comparison rebuild, 2026-10-24
+
+The user requested a separately named USB `userdebug` build to investigate the
+audio regression described in [COMPATIBILITY.md](COMPATIBILITY.md#audio-initialization-failure-2026-10-24).
+This uses the ordinary appliance product, not the SD-only `--diagnostics`
+product; it does not add that product's offline collector or change the default
+release variant. Pinned sources, app inputs, HDMI0 default, USB layout, CMA
+workaround and disabled network ADB remain unchanged.
+
+Reuse the existing `.work/aosp/out` compiled cache for this variant-only
+comparison. Before switching variants, preserve and verify any raw/partition
+images under the product output directory, then run AOSP's explicit
+`m installclean` for `riffboot_rpi5-cp2a-userdebug`. It removes generated staging
+and images but retains compiled intermediates and host tools. This explicit
+step is necessary because `scripts/build.sh` disables automatic installclean.
+Do not run a full clean or discard the compiled cache.
+
+After the staging-only cleanup:
+
+```sh
+OUT_DIR=out \
+  taskset -c 0,2,4,6 ./scripts/build.sh --boot-media usb --variant userdebug \
+  --jobs 4 --allow-dirty --no-image
+```
+
+This CPU mask and the two temporary 8 GiB swap files are the measured workaround
+for this builder, not Pi tuning or universal host settings. Compilation may use
+the previously measured eight-physical-core mask after analysis releases RAM;
+keep four jobs. The output directory is relative to `.work/aosp`, not to the
+repository root. The `--allow-dirty`
+override records the existing documentation changes; the image input digest
+still matches the prior appliance. The old raw image and partition images have
+verified copies in `.work/audio-userdebug-incremental-20261024/baseline-images/`;
+the compressed artifact and sidecars remain untouched in `out/`.
+After partition compilation, use the pinned upstream assembler
+with this output directory, then `scripts/release.sh --artifact-name
+riffboot-audio-check-rpi5 --product riffboot_rpi5 --variant userdebug --boot-media
+usb` and the new raw image path. Do not use `--force`.
+
+The initial empty-output attempt unnecessarily forced a from-scratch compile.
+It was stopped on the user's objection after approximately 51 minutes, at about
+8% of compilation, and replaced with the incremental retry. Its partial outputs
+and logs are retained; they are not a completed image. An earlier absolute-output
+attempt had failed during Soong/Siso bootstrap (`@config//main.star`). Neither
+failure requires a change to the product inputs.
+
+The incremental rebuild and host verification are in progress, not a confirmed audio fix.
+Exact session paths, commands and remaining checks are recorded in the
+[active plan](exec-plans/active/0001-first-appliance.md#usb-audio-comparison-rebuild-2026-10-24).
+Test on spare media: flashing a full image erases its target. The earlier SD is
+no longer available, and its successful gameplay report remains the historical
+baseline without asking the user to recreate it.
 
 ## CMA diagnostic experiment
 
@@ -245,6 +300,16 @@ out/riffboot-rpi5-0.1.0-dev.img.xz.sha256
 out/riffboot-rpi5-0.1.0-dev.build-info.txt
 out/riffboot-rpi5-0.1.0-dev.source-manifest.xml
 ```
+
+The first packaged USB appliance artifact was produced on 2026-09-08. Its
+compressed SHA-256 is
+`e130b739aeecace19cae7c85e6c0048065473b48f86b7ec12bcc39e10f105541`; the
+15,360,000,000-byte raw image SHA-256 is
+`73117bab12be50ffb2097a680fbff830c343bace5b19fc6be06959a42c0402cc`.
+Read-only filesystem, partition-content, kernel/input/CMA, app
+signature/permission, image-derived VINTF, XZ and full decompression checks
+passed. The adjacent `.host-verification.txt` records the host-only evidence;
+it does not claim Pi hardware validation.
 
 SD, compatibility and diagnostic prefixes are `riffboot-rpi5-sd`,
 `riffboot-compatibility-rpi5` and `riffboot-diagnostics-rpi5`.

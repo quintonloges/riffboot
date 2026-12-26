@@ -1,16 +1,15 @@
 # First reproducible Pi 5 appliance
 
 Started: 2026-09-05. Status: active. Source integration and development apps are
-implemented and locally tested; the compatibility image has compiled and raw
-assembly, packaging and host verification have passed. The user's first Pi 5
-test failed with no HDMI output. Captured tombstones prove repeated
+implemented and locally tested; the compatibility image and first USB appliance
+artifact have compiled, assembled, packaged and passed host verification. The
+user's first Pi 5 test failed with no HDMI output. Captured tombstones prove repeated
 SurfaceFlinger/Mesa initialization failure. The controlled CMA diagnostic image
 then booted into Android on the user's Pi 5 16 GB, with logs confirming
 firmware/graphics recovery and unchanged EEPROM. The workaround is integrated
 through board composition and passes host checks. The user has now confirmed a
-clean native Android Clone Hero playthrough. Build the full appliance next while
-preserving the working SD. Keep this plan active until
-the remaining hardware gates are satisfied.
+clean native Android Clone Hero playthrough. Preserve the working SD and keep
+this plan active until the remaining appliance hardware gates are satisfied.
 
 2026-09-07 update: the user reports successful native Android Clone Hero
 installation and access to its Guest-profile menu. CRKD Les Paul Start and strum
@@ -26,16 +25,173 @@ installation, or changing the current image/input stack for this issue.
 
 Later 2026-09-07 update: the user confirms the Android APK is viable on Pi 5 and
 the game plays through cleanly. The [basic game gate has passed](../../diagnostics/2026-09-07-gameplay-success.md).
-The next slice is the first full appliance image and its end-to-end acceptance;
+The first full appliance image is now host-verified; the next slice is its
+end-to-end acceptance;
 automatic guitar mapping remains deferred. Exact installed APK identity and
 measured performance remain evidence to collect, not reasons to repeat the
 completed viability test.
+
+2026-10-24 update: the user reports that the USB installation believed to be the
+latest appliance image eventually booted after more than 15 minutes at the
+Android animation. Clone Hero downloaded, the controller connected, and the game
+launched to "Unpacking files". Exact flashed image identity, unpacking completion
+and gameplay on this installation are not yet verified. Treat the initial
+failed-boot diagnosis as superseded by a slow-startup investigation; SELinux was
+only a source-level suspect, with no captured evidence establishing it as the
+cause. See the [USB observation](../../COMPATIBILITY.md#usb-startup-observation-2026-10-24).
+
+Later 2026-10-24 update: Clone Hero reports "Failed to initialize audio device".
+The user confirms HDMI0 (nearest USB-C power), matching the packaged default.
+After the requested Android sound-preview check, the user reports no sounds
+from the Pi, pointing to a system-level audio problem rather than game-only failure.
+Historical permissive boot logs contain audio `memfd:MessageQueue` access
+denials; read-only probes of the local USB image's compiled policy confirm that
+the same `tmpfs:file` access would be blocked under enforcement. The pinned audio
+code returns stream-initialization failure when its shared-memory queues are
+invalid. This is a concrete audio-specific lead, not a confirmed diagnosis from
+the current device. Exact policy provenance, probe/control results and source
+trace are in the [audio investigation](../../COMPATIBILITY.md#audio-initialization-failure-2026-10-24).
+
+Next: obtain current audio/policy logs before changing the image. The pinned
+source supports a full on-device bug report and export through Files > Bug
+reports to a second USB drive with Developer options enabled, without enabling
+ADB; this export flow is not yet hardware-verified. Also identify the USB drive and
+port/hub connection and record subsequent boot/game-launch times. The packaged
+first-boot dexopt setting is the standard `verify`; Android and userdata share
+the USB boot disk. Storage performance, one-time setup, throttling and service
+retries remain possibilities for slow startup requiring measurements. Preserve
+the installation; no runtime settings, image, clock, firmware or policy changes
+have been made. Full appliance acceptance stays open.
 
 ## Objective
 
 Take the initial repository (only AGENTS.md at commit `8bf66c8`) to a reproducible
 upstream build and minimal appliance. Verify what the host permits, with no
 fictional flashable artifact or hardware result.
+
+## USB audio comparison rebuild, 2026-10-24
+
+The user no longer has the earlier SD and reasonably considers the earlier
+clean gameplay report evidence that audio worked then. Treat the current
+failure as an apparent regression; do not require recreating the earlier SD
+test. The user explicitly requested a rebuild of the current USB appliance as
+`riffboot_rpi5-cp2a-userdebug`. This comparison does not establish that SELinux
+alone caused the failure: the build variants differ in other development settings.
+
+Keep source pins, app/product inputs, USB layout, HDMI0 default, CMA workaround,
+stock Pi tuning and disabled network ADB unchanged. The initial fresh AOSP output
+tree was unnecessarily expensive and has been stopped. Reuse the existing
+`.work/aosp/out` compiled cache with explicit staging-only cleanup for the
+variant switch, and package under the separate prefix `riffboot-audio-check-rpi5`. Preserve the
+previous `out/riffboot-rpi5-0.1.0-dev.img.xz` and its sidecars. This is a local
+diagnostic development artifact, not a permanent change to the release default.
+Flashing requires spare media or an explicit backup decision; no user media is
+modified by the builder.
+
+- [x] Verify unchanged source digest, original artifact checksum, host tests and
+  strict upstream/controller preflight.
+- [ ] Compile USB `userdebug` partitions incrementally in the existing output directory using
+  the standard build script with four jobs. Reuse the measured host workaround:
+  four physical-core affinity during analysis and two new temporary 8 GiB swap
+  files in this session directory. Preserve original `/dev/sdc` swap.
+- [ ] Assemble using the pinned upstream image script; verify read-only
+  filesystems, composition, USB fstab, userdebug/HDMI/ADB properties, packaged
+  apps, kernel/CMA/controller inputs and image-derived VINTF.
+- [ ] Package separately with provenance; verify compression and complete raw
+  hash round-trip. Record hardware checks as pending.
+- [ ] Disable and remove only this session's temporary swap after all work ends.
+
+Current build logs and helpers live in `.work/audio-userdebug-incremental-20261024/`.
+The canceled fresh attempt remains in `.work/audio-userdebug-20261024/`. Inputs must
+remain frozen through packaging; the expected source-input SHA-256 remains
+`22a1c21c798c4ea2d0247bb53313b50d47603ee95c1bfde1ebed5c1051a44a1d`.
+
+Host checks passed: 89 Python tests, pin/manifest and shell checks, launcher
+policy and 59 song assertions with real loopback transfers; USB userdebug
+workspace/kernel/controller preflight passed. The old compressed artifact's
+checksum remains correct. The initial `wsl.exe` invocation failed because this
+host session lacks the Windows binfmt registration; a read-only root identity
+probe through the existing WSL `/init` interpreter succeeded. Explicit interpreter
+invocation then enabled only the two new session-owned swap files (24 GiB total
+including original swap). No WSL configuration, registry or sudo policy changed.
+Use the same interpreter path for later assembly/cleanup if needed:
+`/init /mnt/c/Windows/System32/wsl.exe wsl.exe -d Ubuntu-22.04 -u root --cd
+/home/bighoss/src/riffboot -- /bin/bash SESSION_HELPER`. The duplicated executable
+argument reproduces WSL's preserved-argv convention. Initial OOM counter is 0.
+
+The initial attempt started at 18:10:09 UTC and stopped after 31 seconds during
+Soong/Siso bootstrap: `failed to load @config//main.star`. Its external absolute
+output directory and `build.*` logs are retained. Retry uses a new workspace-relative
+`OUT_DIR=out-audio-userdebug-20261024`, without changing product/source inputs;
+the retry wrapper is `build-partitions-retry.sh` and current logs use the
+`build-relative.*` prefix in the session directory. An intermediate wrapper
+pathname typo failed before invoking Android; its `build-retry.*` logs are
+retained separately. The corrected wrapper calls the unchanged `scripts/build.sh`.
+
+The corrected build started at 18:12:25 UTC, passed the Siso bootstrap failure
+and entered dependency analysis. A separate `finish-build.sh` waits for this
+exact build's successful exit record, then runs assembly, read-only filesystem
+checks, composition and image-derived VINTF checks, packaging, compression/raw
+hash verification and cleanup. It stops on any failed step and retains separate
+logs. `finish.log`, `finish.exit` and the artifact host-verification sidecar
+distinguish queued work from actual completion. Do not start a second AOSP build
+or change source inputs while this pipeline runs. Host helpers have passed Bash
+syntax/ShellCheck and the composition verifier passed Python syntax checks.
+The now-canceled partition-build tool session was `15712`; the post-build pipeline
+session was `34048`. The build wrapper's host PID was `45514`.
+Sandboxed process listings do not include host build processes. Resource samples
+are in `build-relative.memory.tsv`; the initial OOM-kill count was 0.
+
+Dependency analysis completed at approximately 18:37 UTC without an OOM event.
+After Make generation completed and compilation started, widened only this
+build's process/thread affinity to the previously measured eight-physical-core
+mask `0,2,4,6,8,10,12,14`, retaining four build jobs. The change is recorded at
+18:39:54 UTC in `compile-affinity.json`. This affects the builder only, not the
+Pi image or runtime tuning.
+
+### Incremental correction after user feedback
+
+At 19:03:58 UTC, stopped the queued packaging job and then interrupted the fresh
+build after the user questioned the unnecessary full rebuild. The fresh attempt
+had run for 51m33s, completing approximately 14,851 steps (8%); it did not produce
+an image. This was a build-strategy mistake, not evidence that the variant change
+requires a clean build. Retain its logs and partial output. The canceled finish
+job's EXIT trap wrote `finish.exit=0` on SIGTERM; `fresh-build-cancelled.txt`
+explicitly records cancellation, and no host-verification sidecar exists.
+
+The previous compiled cache is intact: `.work/aosp/out/soong/.intermediates`,
+`.siso_deps`, `.ninja_log` and host tools. Pinned AOSP's
+`build/soong/ui/build/cleanbuild.go` implements `installClean` specifically to
+remove stale installed files without deleting compiled intermediates. The
+repository build wrapper disables automatic installclean, so the retry runs the
+explicit upstream `m installclean` once before the normal wrapper. No build-script
+or source-input change is needed. Dependency analysis and variant-sensitive
+components still need work; do not promise a completion time from the step count.
+
+Before cleanup, copied the old dated raw image, boot, ramdisk, system and vendor
+images to `.work/audio-userdebug-incremental-20261024/baseline-images/` and verified
+all five hashes against their sources. `files.sha256` records them; the raw image
+still hashes to `73117bab12be50ffb2097a680fbff830c343bace5b19fc6be06959a42c0402cc`.
+The old compressed artifact checksum also passes. Staging-only cleanup may remove
+the original generated copies; these verified backups preserve them, while the
+published compressed artifact and sidecars remain unchanged.
+
+The incremental wrapper is `build-partitions.sh` in the new session directory;
+logs are `installclean.log`, `build.log`, `build.memory.tsv`, `build.resources.log`
+and `build.exit`. The current build tool session is `14161`; resolve its actual
+PID from `build.pid` before any process operation. The two temporary swap files
+from the old session remain enabled for this retry and must be removed only after
+it finishes. Verification/packaging helpers are retargeted to the existing AOSP
+output tree and the new session; signal traps now record interrupted status.
+
+The incremental retry started at 19:08:00 UTC with host PID `220003`. Explicit
+installclean completed successfully; only generated staging/images were removed,
+recoverable from the verified baseline backups or by rebuilding. The existing
+compiled cache remains. Its queued finish pipeline is tool session `75086`, PID
+`232609`; it waits for this exact build's success, then assembles, verifies,
+packages and cleans up temporary swap. Do not treat the queued pipeline as an
+already verified artifact. All new helper scripts passed Bash syntax/ShellCheck;
+the Python verifiers passed syntax checks.
 
 ## First appliance build, 2026-09-07
 
@@ -50,15 +206,22 @@ the working SD and all earlier artifacts. No automatic mapping work is included.
 - [x] Run strict pinned-workspace/controller preflight for the appliance product.
   Log: `.work/logs/appliance-preflight-host-20260907.log`. The initial sandbox
   attempt could not see loop devices; the normal host check passed.
-- [ ] Complete USB user partition compilation and inspect the resulting composition.
-- [ ] Assemble with the pinned upstream image script and run read-only filesystem,
+- [x] Complete USB user partition compilation and inspect the resulting composition.
+- [x] Assemble with the pinned upstream image script and run read-only filesystem,
   image-content, kernel/input/CMA, app signature/permission and image-derived
   VINTF checks.
-- [ ] Package a separately named appliance artifact with source provenance,
+- [x] Package a separately named appliance artifact with source provenance,
   checksum and full decompression verification.
-- [ ] Disable/remove the two session-owned temporary swap files after build work.
+- [x] Disable/remove the two session-owned temporary swap files after build work.
 - [ ] User Pi acceptance on separate media: first-run installation, USB/LAN songs,
   game scan/play, configured reboot, exit/missing-game fallback and Settings.
+
+The successful USB build completed on 2026-09-08. The packaged artifact is
+`out/riffboot-rpi5-0.1.0-dev.img.xz`, with compressed SHA-256
+`e130b739aeecace19cae7c85e6c0048065473b48f86b7ec12bcc39e10f105541` and raw
+SHA-256 `73117bab12be50ffb2097a680fbff830c343bace5b19fc6be06959a42c0402cc`.
+Partition compilation, read-only filesystems, composition, VINTF, compression
+and full decompression checks passed. The remaining result is hardware-only.
 
 Partition compilation started at approximately 2026-09-08 00:14 UTC (September 7
 local time): `taskset -c 0,2,4,6 ./scripts/build.sh --boot-media usb --jobs 4
@@ -94,12 +257,11 @@ tested eight physical-core mask `0,2,4,6,8,10,12,14`, retaining four build jobs.
 The exact process/thread change is recorded at
 `.work/appliance-20260907/compile-affinity.json`. No Pi performance setting changed.
 
-At approximately 00:49 UTC the user requested leaving the job running while
-switching to a cheaper model for monitoring. The build is still active (about
-12,500 actions, 9%, no failed target). Unified exec session **37774**, wrapper
-host PID **57698**, and complete follow-on commands/verification/cleanup are
-recorded in ignored `.work/appliance-20260907/HANDOFF.md`. Resume this existing
-job; do not start another build or remove its active temporary swap.
+The build was left running for monitoring and completed successfully. Its final
+build, resource and verification logs are under `.work/logs/`; the two
+session-owned swap files were then removed while the original `/dev/sdc` swap
+remained active. The raw image path is recorded in
+`.work/appliance-20260907/raw-image.path`.
 
 ## Execution slices
 

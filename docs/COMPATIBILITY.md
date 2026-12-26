@@ -1,14 +1,111 @@
 # Compatibility and release gate
 
-## Current status: NATIVE ANDROID GAMEPLAY PASSED; APPLIANCE ACCEPTANCE NEXT
+## Current status: USB BOOT OBSERVED; AUDIO FAILURE AND SLOW STARTUP UNDER INVESTIGATION
 
 On 2026-09-07 the user confirmed that the Android APK on the Pi 5 is a viable
 target and the game plays through cleanly. **The basic game-viability gate is
-passed.** Proceed to the full appliance image and its first-run, song import,
-startup and recovery checks. The [gameplay record](diagnostics/2026-09-07-gameplay-success.md)
+passed.** The first USB appliance artifact is packaged and passes host-side
+validation. The user now reports USB boot and game launch after a long startup,
+followed by "Failed to initialize audio device". Investigate audio before
+continuing gameplay acceptance; the observations and their limits are below.
+The [gameplay record](diagnostics/2026-09-07-gameplay-success.md)
 distinguishes this user-performed playthrough from measured performance and
 remaining appliance tests. Manual game mapping is accepted; automatic guitar
 mapping remains deferred.
+
+### USB startup observation, 2026-10-24
+
+The user reports that the USB installation believed to be the latest
+`riffboot-rpi5-0.1.0-dev.img.xz` eventually reached the appliance after more than
+15 minutes at the animated Android logo. They downloaded Clone Hero, connected
+their controller and launched the game, initially displaying "Unpacking files"
+and subsequently reporting the audio failure below. The exact flashed artifact/hash and installed game version
+have not been confirmed. This establishes user-observed boot, download and game
+startup; unpacking completion, gameplay on this installation and subsequent boot
+times remain unverified.
+
+The initial interpretation of a permanent boot failure was premature. The source
+difference between the earlier `userdebug` image and the current `user` build's
+SELinux enforcement remains an unconfirmed lead, not an established cause of
+this delay. No runtime logs or performance measurements from this USB boot have
+been captured. The packaged image uses `pm.dexopt.first-boot=verify`, the standard
+first-boot setting, and places both Android and userdata on the USB boot disk.
+
+Record the USB drive model/type, port/hub connection, and subsequent boot and
+game-launch durations after diagnosing the audio failure. Poor storage
+performance, first-run work, throttling and service retries require evidence;
+do not infer a cause or change clocks, firmware, security policy or images from
+elapsed time alone. The controller connection does not establish gameplay input
+coverage or automatic mapping. Full appliance acceptance remains open.
+
+### Audio initialization failure, 2026-10-24
+
+Clone Hero now reports **"Failed to initialize audio device"**. The user confirms
+HDMI audio with the cable in the Pi socket nearest USB-C power (HDMI0), matching
+the packaged `persist.vendor.audio.device=hdmi0` default. Following the requested
+Android notification/alarm preview check, the user reports no sounds from the
+Pi. This points to a system-level audio problem rather than a game-only failure,
+but does not by itself distinguish mute, routing or service initialization.
+No runtime capture from this USB installation is available.
+
+Host inspection identifies a specific policy/driver compatibility lead:
+
+* The earlier working CMA SD capture's
+  `out/riffboot-diagnostics-cma320/after-30-seconds/logcat.txt` contains
+  `permissive=1` denials for `hal_audio_default` and `audioserver` accessing
+  `/memfd:MessageQueue`, labelled `u:object_r:tmpfs:s0`. Audio continued in that
+  permissive boot; these are historical logs, not logs from the current failure.
+* The local USB image's compiled policy has no allow rule granting either audio
+  domain `read`, `write` or `map` access to `tmpfs:file`, and has no permissive
+  domains. Its vendor partition matches the recorded artifact hash
+  `c188377f6ac7230ec755457e83183e3c4cd7d99730e66c24040c32127600553c`.
+  The policy extracted read-only from `vendor.img` matches the staged policy,
+  SHA-256 `fa7855dc2a518cf9f07b9b2b9bf74756eeb06a35c76e1627930c2e94a63d0bfc`.
+* In the pinned source, `system/libfmq/include/fmq/MessageQueueBase.h` maps
+  `MessageQueue` memory and returns failure when `mmap` is denied.
+  `device/brcm/rpi5/audio/Module.cpp` returns `EX_ILLEGAL_STATE` when its stream
+  context's queues are invalid. Standard `user` init enforces SELinux even with
+  the inherited permissive boot argument.
+
+The read-only policy probe used AOSP `sepolicy-analyze POLICY neverallow -n
+'neverallow { audioserver hal_audio_default } tmpfs:file { read write map };'`.
+It exited 0 without violations, confirming no matching allow. A positive-control
+probe against `audioserver audioserver_tmpfs:file` produced the expected allow
+violation (exit 255), demonstrating the query can detect existing grants.
+These probes do not modify or install policy.
+
+If this USB boot creates the same-labelled queues, enforcement would block the
+audio stream path. This is a stronger audio-specific lead than storage speed,
+but remains unconfirmed on the running device and does not establish the cause
+of the long boot. Next, capture current audio/policy logs after reproducing the
+failure. No audio configuration, SELinux policy or image changes have been made,
+and no new audio hardware test has passed.
+
+The pinned source provides an on-device capture/export path without ADB:
+enable Developer options through Settings > About tablet > Build number (seven
+clicks), then System > Developer options > Take bug report > Full > Report.
+After completion, Settings > Storage > Documents opens Files; its navigation
+menu exposes **Bug reports** while Developer options is enabled. Copy the newest
+report ZIP to a separate, already formatted USB drive using **Copy to...**, then
+eject that second drive. Do not remove or format the running boot disk. Reports
+can contain private identifiers and app logs; do not publish them indiscriminately.
+The enabling mechanism is `ContentProviderHelper.DevelopmentSettingsObserver`;
+`Shell/BugreportStorageProvider` exposes the report directory read-only, and
+`StorageItemPreferenceController` opens DocumentsUI. This path is verified in
+source, not yet exercised on the user's Pi; USB/wireless debugging need not be
+enabled. No report has yet been generated or retrieved in this investigation.
+
+The user no longer has the earlier working SD and notes that they would have
+reported missing audio during the successful playthrough. Use that report as
+the working historical baseline; do not require another old-SD test. The user
+authorized a USB `userdebug` comparison rebuild on 2026-10-24. It preserves
+the source pins, appliance inputs and original artifacts, with disabled network
+ADB and no Pi performance changes. The [rebuild plan](exec-plans/active/0001-first-appliance.md#usb-audio-comparison-rebuild-2026-10-24)
+records current progress. An unnecessarily clean-output attempt was stopped
+after user feedback; the retry reuses the existing compiled cache, with verified
+backups before staging-only cleanup. A successful comparison would narrow the regression,
+but alone would not isolate SELinux from the other build-variant differences.
+No new image has yet passed Pi hardware testing.
 
 ### Earlier controller observations
 
@@ -107,9 +204,11 @@ collected and exported kernel/DRM evidence without UART: all 26 payload hashes
 pass and both samples completed without reported truncation. No failed-card
 configuration, EEPROM setting or upstream pin was changed.
 
-No Pi 5 is attached to the development environment. The user has now verified
-installation, menu access and a clean playthrough. Full controller coverage,
-audio measurements, USB boot and sustained measured 1080p/60 remain unverified.
+No Pi 5 is attached to the development environment. The user has verified
+installation, menu access and a clean playthrough on the earlier SD setup, and
+now reports USB boot and game startup as described above. Full controller
+coverage, audio measurements, repeat USB boot timing and sustained measured
+1080p/60 remain unverified.
 Source-level plausibility and application compilation alone do not prove
 hardware behavior.
 There is no evidence supporting an Android downgrade at this stage.
@@ -225,6 +324,23 @@ the [hardware report](diagnostics/2026-09-06-cma-boot-success.md) records its li
 Packaging sidecars remain historical host-only records; the separate
 `.hardware-observation.json` records the later user test.
 
+## Built USB appliance artifact, 2026-09-08
+
+`out/riffboot-rpi5-0.1.0-dev.img.xz` is the first packaged
+`riffboot_rpi5-cp2a-user` **USB** development image. Its compressed size is
+595,158,592 bytes and its SHA-256 is:
+
+```text
+e130b739aeecace19cae7c85e6c0048065473b48f86b7ec12bcc39e10f105541
+```
+
+The raw image expands to 15,360,000,000 bytes and has SHA-256
+`73117bab12be50ffb2097a680fbff830c343bace5b19fc6be06959a42c0402cc`.
+Filesystem, partition-content, kernel/input/CMA, app composition/signature,
+image-derived VINTF, XZ integrity and full decompression checks passed. This is
+a host-verified development artifact, not a published release or a hardware
+acceptance result. It contains no Clone Hero APK or songs.
+
 ## Official game metadata
 
 The [official release](https://clonehero.net/releases/v1.1.0.6142/), rechecked on
@@ -300,7 +416,7 @@ belong in the acceptance record. Automatic fresh-install mapping remains deferre
 
 ## Appliance acceptance after the gate
 
-For the default USB appliance image, use `./scripts/build.sh --jobs 4`, flash
+For the default USB appliance image, flash
 `out/riffboot-rpi5-0.1.0-dev.img.xz` to spare USB media, and use an existing EEPROM
 boot order that permits USB. Do not overwrite EEPROM settings. First boot with
 the working SD set aside and only the USB boot storage attached, then test

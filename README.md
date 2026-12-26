@@ -5,14 +5,13 @@ The intended experience is flash, boot, install the game from its official
 source, add your own songs and play. Android stays underneath a small appliance
 shell. RiffBoot is not affiliated with or endorsed by Clone Hero.
 
-**Development status:** experimental; no published appliance image yet. The user
-has booted the local CMA diagnostic SD into Android on a Pi 5 16 GB. Its logs
-confirm firmware/graphics recovery with the existing EEPROM; see the
-[successful boot investigation](docs/diagnostics/2026-09-06-cma-boot-success.md).
-The workaround is now composed into future RiffBoot builds. The next step is
-the [official Clone Hero install/play gate](docs/COMPATIBILITY.md#minimal-pi-side-gate)
-on that working SD. Game compatibility, controllers, audio, USB boot and sustained
-1080p/60 remain unverified.
+**Development status:** experimental; no published appliance image yet. A local
+USB appliance artifact is now packaged at
+`out/riffboot-rpi5-0.1.0-dev.img.xz` and passes host-side image, filesystem,
+composition, provenance and VINTF checks. The next step is the first full Pi 5
+USB acceptance run: boot, install Clone Hero, import songs and exercise recovery.
+The working CMA diagnostic SD remains the fallback. Controllers, HDMI audio and
+sustained 1080p/60 on the appliance remain unverified.
 See [compatibility and acceptance gates](docs/COMPATIBILITY.md).
 
 * [User guide](docs/USER-GUIDE.md): flash, setup, controllers, songs and recovery.
